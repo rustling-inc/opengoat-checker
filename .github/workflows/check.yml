@@ -32,7 +32,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
-      OG_HOME: ${{ runner.temp }}/opengoat
+      OG_HOME: /tmp/opengoat
       OG_AUTO_UPDATE: '0'
       MODE: ${{ inputs.operation }}
       PYTHONIOENCODING: utf-8
