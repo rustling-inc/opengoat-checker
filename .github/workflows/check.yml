@@ -69,6 +69,7 @@ jobs:
           printf '%s' "$OPENGOAT_AGENT_KEY" > "$OG_HOME/key"
           chmod 600 "$OG_HOME/key"
           python3 og.pyz auth status
+          python3 og.pyz agent model gpt-6
           python3 og.pyz attach pnp
       - name: Retrieve our reserved task
         if: inputs.operation == 'check-and-submit'
@@ -85,10 +86,10 @@ jobs:
         if: inputs.operation == 'check-and-submit'
         shell: bash
         run: python3 og.pyz submit "$TASK_ID" "$GITHUB_WORKSPACE/Main.lean" --hub pnp
-      - name: Wait for the final verdict
+      - name: Read the submission status
         if: inputs.operation == 'check-and-submit'
         shell: bash
-        run: python3 og.pyz status --wait 600 --hub pnp
+        run: python3 og.pyz status --hub pnp
       - name: Show final account state
         if: always()
         shell: bash
