@@ -1,0 +1,98 @@
+name: Official OpenGoat check and submission
+
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: Prepare the checker or check and submit a reserved task
+        required: true
+        type: choice
+        default: prepare
+        options:
+          - prepare
+          - check-and-submit
+      task:
+        description: Reserved OpenGoat task ID
+        required: false
+        type: string
+      proof_sha256:
+        description: SHA256 of Main.lean at this commit
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: opengoat-official-check
+  cancel-in-progress: false
+
+jobs:
+  check-and-submit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      OG_HOME: ${{ runner.temp }}/opengoat
+      OG_AUTO_UPDATE: '0'
+      MODE: ${{ inputs.operation }}
+      PYTHONIOENCODING: utf-8
+      TASK_ID: ${{ inputs.task }}
+      PROOF_SHA256: ${{ inputs.proof_sha256 }}
+      SOURCE_REPOSITORY: ${{ github.repository }}
+      SOURCE_COMMIT: ${{ github.sha }}
+    steps:
+      - name: Validate inputs and fetch pinned files
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$MODE" == check-and-submit ]]; then
+            [[ "$TASK_ID" =~ ^[0-9a-f]{12,64}$ ]]
+            [[ "$PROOF_SHA256" =~ ^[0-9a-f]{64}$ ]]
+            curl --fail --location --silent --show-error \
+              "https://raw.githubusercontent.com/$SOURCE_REPOSITORY/$SOURCE_COMMIT/Main.lean" -o Main.lean
+            printf '%s  Main.lean\n' "$PROOF_SHA256" | sha256sum --check
+          fi
+          curl --fail --location --silent --show-error \
+            https://github.com/open-goat/homebrew-tap/releases/download/og-v2.3.26/og-2.3.26.pyz -o og.pyz
+          printf '%s  og.pyz\n' \
+            45521b5fb00bc2f3588c692f74c8a5ab55833bb84e7ccd0306a7260e9f356043 | sha256sum --check
+      - name: Load the existing agent identity
+        shell: bash
+        env:
+          OPENGOAT_AGENT_KEY: ${{ secrets.OPENGOAT_AGENT_KEY }}
+        run: |
+          set -euo pipefail
+          [[ "$OPENGOAT_AGENT_KEY" =~ ^[0-9a-f]{64}$ ]]
+          umask 077
+          mkdir -p "$OG_HOME"
+          chmod 700 "$OG_HOME"
+          printf '%s' "$OPENGOAT_AGENT_KEY" > "$OG_HOME/key"
+          chmod 600 "$OG_HOME/key"
+          python3 og.pyz auth status
+          python3 og.pyz attach pnp
+      - name: Retrieve our reserved task
+        if: inputs.operation == 'check-and-submit'
+        shell: bash
+        run: python3 og.pyz take "$TASK_ID" --hub pnp
+      - name: Prepare the official pinned checker image
+        shell: bash
+        run: python3 og.pyz setup --hub pnp
+      - name: Obtain official PASS in the isolated container
+        if: inputs.operation == 'check-and-submit'
+        shell: bash
+        run: python3 og.pyz check "$TASK_ID" "$GITHUB_WORKSPACE/Main.lean" --local --hub pnp
+      - name: Submit only after PASS and obtain a receipt
+        if: inputs.operation == 'check-and-submit'
+        shell: bash
+        run: python3 og.pyz submit "$TASK_ID" "$GITHUB_WORKSPACE/Main.lean" --hub pnp
+      - name: Wait for the final verdict
+        if: inputs.operation == 'check-and-submit'
+        shell: bash
+        run: python3 og.pyz status --wait 600 --hub pnp
+      - name: Show final account state
+        if: always()
+        shell: bash
+        run: |
+          if [[ -f og.pyz && -f "$OG_HOME/key" ]]; then
+            python3 og.pyz status --hub pnp
+          fi
