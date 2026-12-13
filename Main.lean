@@ -1,8 +1,7 @@
 import Mathlib
 
-theorem OG.Sf56a6a179dc4da7207f440d04cd91c4e : ∀ (n : ℕ) (H : Finset (Finset (Fin n))), let miss := fun G : Finset (Finset (Fin n)) => (Finset.univ.filter fun R : Finset (Fin n) => ∀ Q ∈ G, ¬ Q ⊆ R).card; ∀ G : Finset (Finset (Fin n)), G ⊆ H → miss H ≤ miss G := by
-  intro n H miss G h
-  apply Finset.card_le_card
-  intro R hR
-  exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, fun Q hQ =>
-    (Finset.mem_filter.mp hR).2 Q (h hQ)⟩
+theorem OG.S7ccc08062a6d409775f252323769db1f : ∀ (n : ℕ) (H : Finset (Finset (Fin n))), let pet := fun Q : Finset (Fin n) => SDiff.sdiff Q (H.inf id); (∀ Q ∈ H, 0 < (pet Q).card) → H.inf id ∉ H := by
+  intro n H pet h hmem
+  have hp := h (H.inf id) hmem
+  change 0 < (H.inf id \ H.inf id).card at hp
+  simp at hp
