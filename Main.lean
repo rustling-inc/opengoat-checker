@@ -1,8 +1,8 @@
 import Mathlib
 
-theorem OG.S5b508c1d3f7027a579f7c6533dca2a03 : ∀ (n d : ℕ) (a b c e : Finset (Fin n)), a.card ≤ d → b.card ≤ d → c.card ≤ d → e.card ≤ d → ((a ∪ b) ∪ (c ∪ e)).card ≤ 4*d := by
-  intro n d a b c e ha hb hc he
-  have h₁ := Finset.card_union_le a b
-  have h₂ := Finset.card_union_le c e
-  have h₃ := Finset.card_union_le (a ∪ b) (c ∪ e)
-  omega
+theorem OG.Sf56a6a179dc4da7207f440d04cd91c4e : ∀ (n : ℕ) (H : Finset (Finset (Fin n))), let miss := fun G : Finset (Finset (Fin n)) => (Finset.univ.filter fun R : Finset (Fin n) => ∀ Q ∈ G, ¬ Q ⊆ R).card; ∀ G : Finset (Finset (Fin n)), G ⊆ H → miss H ≤ miss G := by
+  intro n H miss G h
+  apply Finset.card_le_card
+  intro R hR
+  exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, fun Q hQ =>
+    (Finset.mem_filter.mp hR).2 Q (h hQ)⟩
