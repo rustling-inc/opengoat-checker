@@ -1,135 +1,88 @@
 import Mathlib
 
-theorem OG.S8a99a4d9a31dd1e03d07d12b8dcdea5c : ∀ (F : Finset (Finset ℕ × Option ℕ)),
-let heads := fun p : List (Finset ℕ × Option ℕ) => (p.filterMap Prod.snd).toFinset
-let valid := fun t : List (Finset ℕ × Option ℕ) => ∀ (p : List (Finset ℕ × Option ℕ)) (c : (Finset ℕ × Option ℕ)) (q : List (Finset ℕ × Option ℕ)), t = p ++ c :: q → c ∈ F ∧ c.1 ⊆ heads p
-let cert := fun t : List (Finset ℕ × Option ℕ) => valid t ∧ (t.map Prod.snd).Nodup ∧ ∃ (p : List (Finset ℕ × Option ℕ)) (d : (Finset ℕ × Option ℕ)), t = p ++ [d] ∧ d.2 = none
-let used := fun t : List (Finset ℕ × Option ℕ) => ∀ (p : List (Finset ℕ × Option ℕ)) (c : Finset ℕ × Option ℕ) (q : List (Finset ℕ × Option ℕ)), t = p ++ c :: q → ∀ v : ℕ, c.2 = some v → ∃ d ∈ q, v ∈ d.1
-let edge := fun (c d : (Finset ℕ × Option ℕ)) => c ∈ F ∧ d ∈ F ∧ ∃ v ∈ d.1, c.2 = some v
-let reach := Relation.ReflTransGen edge
-let burn := fun (e : (Finset ℕ × Option ℕ)) (p : List (Finset ℕ × Option ℕ)) => p.foldl (fun (s : Finset (Finset ℕ × Option ℕ)) c => if c = e ∨ ∃ b ∈ s, ∃ v ∈ c.1, b.2 = some v then insert c s else s) ∅
-let lost := fun (D : (Finset (Finset ℕ × Option ℕ))) (t : (List (Finset ℕ × Option ℕ))) => D.biUnion (fun e => burn e t)
-let keep := fun (D : (Finset (Finset ℕ × Option ℕ))) (t : (List (Finset ℕ × Option ℕ))) => heads t \ ((lost D t).toList.filterMap Prod.snd).toFinset
-let P := F.filter (fun c => c.2 ≠ none)
-let down := fun c : Finset ℕ × Option ℕ => @Finset.filter _ (fun e => reach e c) (fun _ => Classical.propDecidable _) F
-let cone := fun S : Finset (Finset ℕ × Option ℕ) => S.biUnion down
-∀ (t : List (Finset ℕ × Option ℕ)), cert t → t.toFinset = F → used t →
-let live := fun D => P \ lost D t
-let M := fun (r b : ℕ) => ∑ D ∈ F.powersetCard b, Nat.choose (keep D t).card r
-let chain := ∀ c ∈ P, ∀ d ∈ P, reach c d ∨ reach d c
-let independent := ∀ c ∈ P, ∀ d ∈ P, reach c d → c = d
-let strictPairs := (P ×ˢ P).filter (fun z => z.1 ≠ z.2 ∧ z.1 ∈ down z.2)
-let unrelated := (P ×ˢ P).filter (fun z => z.1 ∉ down z.2 ∧ z.2 ∉ down z.1)
-let bad := fun r : ℕ => (P.powersetCard r).filter (fun S => r < (cone S).card)
-independent → ∀ r b : ℕ, M r b = Nat.choose P.card r * Nat.choose (F.card - r) b := by
+theorem OG.Sa5511b7b924f89b388d50d04d4f4368d : let I := Fin 3
+let V := I → ℤ
+let M := I → I → ℤ
+let L := Option (Fin 3) × Bool
+let fit := fun (A : L → M) (r p : Fin 3 → ℕ) =>
+  ∃ u v : V, (∀ i j, A (none,true) i j = A (none,false) i j + u i * v j) ∧
+  ∀ c, ∃ (a b : Fin 2 → V) (h : Fin 2 → ℤ), ∀ i j,
+    A (some c,false) i j = A (none,false) i j + (∑ k : Fin 2, if k.val < r c then a k i * b k j else 0) ∧
+    A (some c,true) i j = A (some c,false) i j +
+      (u i + ∑ k : Fin 2, if p c ≤ k.val ∧ k.val < r c then h k * a k i else 0) *
+      (v j + ∑ k : Fin 2, if k.val < p c then h k * b k j else 0)
+let run := fun (A : L → M) (x : V) (w : List L) => w.foldl (fun t e i => ∑ j, A e i j * t j) x;
+let valid := fun (w : List L) => (w.filter fun e => e.1.isNone).length ≤ 1 ∧ w.length ≤ 3
+let fits := fun (A B : L → M) =>
+  fit A ![1,1,1] ![1,1,1] ∧ fit B ![1,1,1] ![1,1,0] ∧
+  A (none,true) ≠ A (none,false) ∧ B (none,true) ≠ B (none,false)
+let row := fun (A B : L → M) (x y : V) (w : List L) (i j : I) =>
+  run A x w i * run B y w.reverse j
+let clean := fun (c : I) (w : List L) => ∀ e ∈ w, e.2 = true ∨ e.1 = some c
+let val := fun (D R : M) => ∑ i : I, ∑ j : I, D i j * R i j
+let separates := fun (S : List L → Prop) (T : List L → M) (c : I) (w : List L) =>
+  ∃ D : M, val D (T w) ≠ 0 ∧ ∀ v : List L, S v → ¬ clean c v → val D (T v) = 0
+let passes := fun (S : List L → Prop) (T : List L → M) (C : I → M) =>
+  ∀ w : List L, S w → ∀ c : I, (val (C c) (T w) ≠ 0 ↔ clean c w)
+∀ (T : List L → M) (S : List L → Prop), (∀ w, S w → valid w) →
+  ((∃ C : I → M, passes S T C) ↔
+    ∀ (c : I) (w : List L), S w → clean c w → separates S T c w) := by
   classical
-  intro F heads valid cert used edge reach burn lost keep P down cone t ht hf hu live M
-  have pred : ∀ {x y}, reach x y → y ∈ P → x ∈ P := by
-    intro x y h
-    induction h with
-    | refl => exact id
-    | tail h he ih =>
-      intro _
-      obtain ⟨hb,_,v,_,hv⟩ := he
-      exact ih (Finset.mem_filter.mpr ⟨hb,by simp [hv]⟩)
-  have incl (S) (hs : S ⊆ P) : S ⊆ cone S := by
-    intro c hc
-    exact Finset.mem_biUnion.mpr ⟨c,hc,Finset.mem_filter.mpr ⟨(Finset.mem_filter.mp (hs hc)).1,Relation.ReflTransGen.refl⟩⟩
-  let T := Finset ℕ × Option ℕ
-  have mem (c : T) : c ∈ t ↔ c ∈ F := by rw [← hf,List.mem_toFinset]
-  have src (e : T) (p : List T) (hp : ∀ c ∈ p, c ∈ F) (b : T) (hb : b ∈ burn e p) :
-      b ∈ F ∧ reach e b := by
-    induction p using List.reverseRecOn generalizing b with
-    | nil => simp [burn] at hb
-    | append_singleton p d ih =>
-      have hd := hp d (by simp)
-      have hi := ih (fun c h => hp c (by simp [h]))
-      simp only [burn,List.foldl_append,List.foldl_cons,List.foldl_nil] at hb
-      split at hb
-      · rename_i h
-        rcases Finset.mem_insert.mp hb with rfl | hb
-        · refine ⟨hd,?_⟩
-          rcases h with h | ⟨a,ha,hv⟩
-          · subst b; exact Relation.ReflTransGen.refl
-          · exact (hi a ha).2.tail ⟨(hi a ha).1,hd,hv⟩
-        · exact hi b hb
-      · exact hi b hb
-  have seed (e : T) (p : List T) (he : e ∈ p) : e ∈ burn e p := by
-    induction p using List.reverseRecOn with
-    | nil => simp at he
-    | append_singleton p d ih =>
-      simp only [burn,List.foldl_append,List.foldl_cons,List.foldl_nil]
-      simp only [List.mem_append,List.mem_singleton] at he
-      rcases he with he | rfl
-      · split
-        · exact Finset.mem_insert_of_mem (ih he)
-        · exact ih he
-      · simp
-  have countK (D : Finset T) : (keep D t).card = (P \ lost D t).card := by
-    have lf (b) (h : b ∈ lost D t) : b ∈ F := by
-      obtain ⟨e,_,he⟩ := Finset.mem_biUnion.mp h
-      exact (src e t (fun c => (mem c).mp) b he).1
-    have inj {x y : T} (hx : x ∈ F) (hy : y ∈ F) (he : x.2 = y.2) : x = y :=
-      List.inj_on_of_nodup_map ht.2.1 ((mem x).mpr hx) ((mem y).mpr hy) he
-    symm
-    apply Finset.card_bij (fun b _ => b.2.getD 0)
-    · intro b hb
-      obtain ⟨hp,hl⟩ := Finset.mem_sdiff.mp hb
-      obtain ⟨hf',hn⟩ := Finset.mem_filter.mp hp
-      have eq : b.2 = some (b.2.getD 0) := by cases h : b.2 <;> simp_all only [ne_eq,not_true_eq_false,Option.getD_some] 
-      refine Finset.mem_sdiff.mpr ⟨List.mem_toFinset.mpr (List.mem_filterMap.mpr ⟨b,(mem b).mpr hf',eq⟩),?_⟩
-      intro h
-      obtain ⟨a,ha,hav⟩ := List.mem_filterMap.mp (List.mem_toFinset.mp h)
-      have hla := Finset.mem_toList.mp ha
-      exact hl (inj (lf a hla) hf' (hav.trans eq.symm) ▸ hla)
-    · intro x hx y hy he
-      obtain ⟨fx,nx⟩ := Finset.mem_filter.mp (Finset.mem_sdiff.mp hx).1
-      obtain ⟨fy,ny⟩ := Finset.mem_filter.mp (Finset.mem_sdiff.mp hy).1
-      apply inj fx fy
-      cases ex : x.2 <;> cases ey : y.2 <;> simp_all only [ne_eq,not_true_eq_false,Option.getD_some,Option.some.injEq]
-    · intro v hv
-      obtain ⟨h,hl⟩ := Finset.mem_sdiff.mp hv
-      obtain ⟨b,hb,hv⟩ := List.mem_filterMap.mp (List.mem_toFinset.mp h)
-      refine ⟨b,Finset.mem_sdiff.mpr ⟨Finset.mem_filter.mpr ⟨(mem b).mp hb,by simp [hv]⟩,?_⟩,by simp [hv]⟩
-      intro hbl
-      exact hl (List.mem_toFinset.mpr (List.mem_filterMap.mpr ⟨b,Finset.mem_toList.mpr hbl,hv⟩))
-  intro chain independent strictPairs unrelated bad hi r b
-  have eq (D : Finset T) (hd : D ⊆ F) : P \ lost D t = P \ D := by
-    ext x
-    simp only [Finset.mem_sdiff]
-    apply and_congr_right
-    intro hx
-    apply not_congr
-    constructor
-    · intro h
-      obtain ⟨e,he,hb⟩ := Finset.mem_biUnion.mp h
-      have re := (src e t (fun c => (mem c).mp) x hb).2
-      rwa [← hi e (pred re hx) x hx re]
-    · intro h
-      exact Finset.mem_biUnion.mpr ⟨x,h,seed x t ((mem x).mpr (hd h))⟩
-  let f := fun (D S : Finset T) => if Disjoint D S then (1:ℕ) else 0
-  have cnt (U V : Finset T) (k : ℕ) :
-      (∑ S ∈ U.powersetCard k, f V S) = Nat.choose (U \ V).card k := by
-    rw [← Finset.card_powersetCard]
-    unfold f
-    rw [← Finset.sum_filter,Finset.sum_const,smul_eq_mul,mul_one]
-    congr 1
-    ext S
-    simp only [Finset.mem_filter,Finset.mem_powersetCard,Finset.disjoint_left,
-      Finset.subset_iff,Finset.mem_sdiff]
-    grind
-  unfold M
-  calc
-    _ = ∑ D ∈ F.powersetCard b, ∑ S ∈ P.powersetCard r, f D S := by
-      apply Finset.sum_congr rfl
-      intro D hd
-      rw [cnt,countK,eq D (Finset.mem_powersetCard.mp hd).1]
-    _ = _ := by
-      rw [Finset.sum_comm]
-      have h (S : Finset T) (hs : S ∈ P.powersetCard r) :
-          (∑ D ∈ F.powersetCard b, f D S) = Nat.choose (F.card-r) b := by
-        obtain ⟨hs,sz⟩ := Finset.mem_powersetCard.mp hs
-        have sub : S ⊆ F := fun c h => (Finset.mem_filter.mp (hs h)).1
-        rw [← sz,← Finset.card_sdiff_of_subset sub,← cnt]
-        exact Finset.sum_congr rfl fun D _ => by unfold f; split_ifs with h h <;> first | rfl | exact absurd h.symm (by assumption) | grind [disjoint_comm]
-      rw [Finset.sum_congr rfl h,Finset.sum_const,Finset.card_powersetCard,smul_eq_mul]
+  intro I V M L fit run valid fits row clean val separates passes T S hv
+  constructor
+  · rintro ⟨C,h⟩ c w hw hc
+    exact ⟨C c,(h w hw c).mpr hc,fun v hs hn => Classical.byContradiction fun hne => hn ((h v hs c).mp hne)⟩
+  intro h
+  have fin (n : ℕ) : Set.Finite {w : List L | w.length ≤ n} := by
+    induction n with
+    | zero => simpa using (Set.finite_singleton ([] : List L))
+    | succ n ih =>
+      apply Set.Finite.subset (((Set.finite_univ (α := L)).prod ih).image
+        (fun p : L × List L => p.1 :: p.2) |>.insert [])
+      rintro (_|⟨a,w⟩) hw
+      · exact Or.inl rfl
+      · exact Or.inr ⟨(a,w),⟨Set.mem_univ _,Nat.le_of_succ_le_succ hw⟩,rfl⟩
+  have get (c : I) : ∃ D : M, ∀ w, S w → (val D (T w) ≠ 0 ↔ clean c w) := by
+    let W := {w : List L | S w ∧ clean c w}
+    have fw : W.Finite := (fin 3).subset fun w hw => (hv w hw.1).2
+    let zero := fun D : M => ∀ v, S v → ¬ clean c v → val D (T v) = 0
+    have aux (U : Set (List L)) (hu : U.Finite) (sub : U ⊆ W) :
+        ∃ D : M, zero D ∧ ∀ w ∈ U, val D (T w) ≠ 0 := by
+      induction U, hu using Set.Finite.induction_on with
+      | empty => exact ⟨fun _ _ => 0,by simp [zero,val],by simp⟩
+      | @insert a U ha hu ih =>
+        obtain ⟨D,hd,hd'⟩ := ih (Set.Subset.trans (Set.subset_insert _ _) sub)
+        obtain ⟨hs,hc⟩ := sub (Set.mem_insert a U)
+        obtain ⟨E,he,hz⟩ := h c a hs hc
+        let R := fun k : ℤ => fun i j : I => E i j + k * D i j
+        have lin (k : ℤ) (w) : val (R k) (T w) = val E (T w) + k * val D (T w) := by
+          simp [val,R,add_mul,mul_assoc,Finset.sum_add_distrib,Finset.mul_sum]
+        let bad := fun w => {k : ℤ | val (R k) (T w) = 0}
+        have small (w) (hw : w ∈ U) : (bad w).Finite := by
+          apply Set.Subsingleton.finite
+          intro k hk j hj
+          change val (R k) (T w) = 0 at hk
+          change val (R j) (T w) = 0 at hj
+          rw [lin] at hk hj
+          exact mul_right_cancel₀ (hd' w hw) (by linarith)
+        have fa : (bad a).Finite := by
+          by_cases hda : val D (T a) = 0
+          · have eq : bad a = ∅ := by ext k; simp [bad,lin,hda,he]
+            rw [eq]; exact Set.finite_empty
+          · apply Set.Subsingleton.finite
+            intro k hk j hj
+            change val (R k) (T a) = 0 at hk
+            change val (R j) (T a) = 0 at hj
+            rw [lin] at hk hj
+            exact mul_right_cancel₀ hda (by linarith)
+        obtain ⟨k,hk⟩ := (fa.union (hu.biUnion small)).exists_notMem
+        refine ⟨R k,fun v h1 h2 => ?_,?_⟩
+        · rw [lin,hz v h1 h2,hd v h1 h2]; ring
+        · intro w hw h0
+          rcases hw with rfl|hw
+          · exact hk (Or.inl h0)
+          · exact hk (Or.inr (Set.mem_iUnion₂.mpr ⟨w,hw,h0⟩))
+    obtain ⟨D,hd,hd'⟩ := aux W fw (Set.Subset.rfl)
+    exact ⟨D, fun w hw => ⟨fun hne => Classical.byContradiction fun hn => hne (hd w hw hn),fun hc => hd' w ⟨hw,hc⟩⟩⟩
+  choose C hC using get
+  exact ⟨C,fun w hw c => hC c w hw⟩
