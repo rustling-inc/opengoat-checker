@@ -1,6 +1,6 @@
 import Mathlib
 
-theorem OG.S7d3c4728dd7fd67a75f9abbcf6d309fc : ∀ (F : Finset (Finset ℕ × Option ℕ)),
+theorem OG.Sea7d6c65d9878a4f1788237c6c073d4f : ∀ (F : Finset (Finset ℕ × Option ℕ)),
 let heads := fun p : List (Finset ℕ × Option ℕ) => (p.filterMap Prod.snd).toFinset
 let valid := fun t : List (Finset ℕ × Option ℕ) => ∀ (p : List (Finset ℕ × Option ℕ)) (c : (Finset ℕ × Option ℕ)) (q : List (Finset ℕ × Option ℕ)), t = p ++ c :: q → c ∈ F ∧ c.1 ⊆ heads p
 let cert := fun t : List (Finset ℕ × Option ℕ) => valid t ∧ (t.map Prod.snd).Nodup ∧ ∃ (p : List (Finset ℕ × Option ℕ)) (d : (Finset ℕ × Option ℕ)), t = p ++ [d] ∧ d.2 = none
@@ -16,12 +16,8 @@ let cone := fun S : Finset (Finset ℕ × Option ℕ) => S.biUnion down
 ∀ (t : List (Finset ℕ × Option ℕ)), cert t → t.toFinset = F → used t →
 let live := fun D => P \ lost D t
 let M := fun (r b : ℕ) => ∑ D ∈ F.powersetCard b, Nat.choose (keep D t).card r
-let pos := fun e : Finset ℕ × Option ℕ => t.idxOf e
-let pre := fun k : ℕ => P.filter (fun c => pos c < k)
-let barrier := fun k : ℕ => ∀ c ∈ pre k, ∀ d ∈ P \ pre k, c ∈ down d
-let tails := fun (k b : ℕ) => (F.powersetCard b).filter (fun D => k ≤ (keep D t).card)
-let avoid := fun (k b : ℕ) => (F \ pre k).powersetCard b
-∀ k b : ℕ, 0 < b → k+b ≤ F.card → ∀ S ∈ P.powersetCard k, cone S = S → S ≠ pre k → ∃ D ∈ tails k b, D ∉ avoid k b := by
+let hist := fun (r a : ℕ) => ((P.powersetCard r).filter (fun S => (cone S).card = a)).card
+∀ r : ℕ, r ≤ F.card → M r (F.card - r) = ((P.powersetCard r).filter (fun S => cone S = S)).card := by
   classical
   intro F heads valid cert used edge reach burn lost keep P down cone t ht hf hu live M
   have pred : ∀ {x y}, reach x y → y ∈ P → x ∈ P := by
@@ -93,46 +89,131 @@ let avoid := fun (k b : ℕ) => (F \ pre k).powersetCard b
       refine ⟨b,Finset.mem_sdiff.mpr ⟨Finset.mem_filter.mpr ⟨(mem b).mp hb,by simp [hv]⟩,?_⟩,by simp [hv]⟩
       intro hbl
       exact hl (List.mem_toFinset.mpr (List.mem_filterMap.mpr ⟨b,Finset.mem_toList.mpr hbl,hv⟩))
-  have nd := List.Nodup.of_map _ ht.2.1
-  have plen : F.card = t.length := by rw [← hf,List.toFinset_card_of_nodup nd]
-  have early (k : ℕ) (hk : k < F.card) : (P.filter (fun c => t.idxOf c < k)).card = k := by
-    conv_rhs => rw [← Finset.card_range k]
-    apply Finset.card_bij (fun c _ => t.idxOf c)
-    · intro c hc
-      exact Finset.mem_range.mpr (Finset.mem_filter.mp hc).2
-    · intro x hx y _ h
-      exact (List.idxOf_inj ((mem x).mpr (Finset.mem_filter.mp (Finset.mem_filter.mp hx).1).1)).mp h
-    · intro i hi
-      have il := Finset.mem_range.mp hi
-      have hi' : i < t.length := by omega
-      refine ⟨t[i],Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr ⟨(mem _).mp (List.getElem_mem _),?_⟩,by rwa [nd.idxOf_getElem]⟩,nd.idxOf_getElem _ _⟩
-      obtain ⟨p,d,eq,hd⟩ := ht.2.2
-      intro h
-      have xd := List.inj_on_of_nodup_map ht.2.1 (List.getElem_mem hi') (show d ∈ t by simp [eq]) (h.trans hd.symm)
-      have ix := nd.idxOf_getElem i hi'
-      rw [xd,eq,List.idxOf_append_of_notMem (by have := List.nodup_append.mp (eq ▸ nd : (p ++ [d]).Nodup); exact fun hm => this.2.2 d hm d (by simp) rfl)] at ix
-      rw [eq,List.length_append,List.length_singleton] at plen
-      omega
-  intro pos pre barrier tails avoid k b hb hk S hs hcone hne
-  obtain ⟨sub,sz⟩ := Finset.mem_powersetCard.mp hs
-  have sf : S ⊆ F := fun c h => (Finset.mem_filter.mp (sub h)).1
-  have pc : (pre k).card = k := early k (by omega)
-  have no : ¬ pre k ⊆ S := fun h => hne (Finset.eq_of_subset_of_card_le h (by omega)).symm
-  obtain ⟨a,ha,na⟩ := Set.not_subset.mp no
-  have ma : a ∈ F \ S := Finset.mem_sdiff.mpr ⟨(Finset.mem_filter.mp (Finset.mem_filter.mp ha).1).1,na⟩
-  obtain ⟨D,ad,ds,dc⟩ := Finset.exists_subsuperset_card_eq
-    (Finset.singleton_subset_iff.mpr ma) (show ({a} : Finset T).card ≤ b by rw [Finset.card_singleton]; omega)
-    (by rw [Finset.card_sdiff_of_subset sf]; omega)
-  refine ⟨D,Finset.mem_filter.mpr ⟨Finset.mem_powersetCard.mpr ⟨fun c h => (Finset.mem_sdiff.mp (ds h)).1,dc⟩,?_⟩,?_⟩
-  · rw [countK,← sz]
-    apply Finset.card_le_card
+  have before (x y : T) (h : edge x y) : t.idxOf x < t.idxOf y := by
+    obtain ⟨fx,fy,v,hv,hx⟩ := h
+    obtain ⟨p,q,eq⟩ := List.append_of_mem ((mem y).mpr fy)
+    obtain ⟨b,hb,hbv⟩ := List.mem_filterMap.mp (List.mem_toFinset.mp ((ht.1 p y q eq).2 hv))
+    have bt : b ∈ t := by rw [eq]; exact List.mem_append_left _ hb
+    have xb := List.inj_on_of_nodup_map ht.2.1 ((mem x).mpr fx) bt (hx.trans hbv.symm)
+    have nd := ht.2.1
+    rw [eq,List.map_append] at nd
+    have ny : y ∉ p := fun hy => (List.nodup_append.mp nd).2.2 _ (List.mem_map_of_mem hy) _ (List.mem_map_of_mem (List.mem_cons_self)) rfl
+    rw [eq,xb,List.idxOf_append_of_mem hb,List.idxOf_append_of_notMem ny,List.idxOf_cons_self,add_zero]
+    exact List.idxOf_lt_length_iff.mpr hb
+  have ord (x y : T) (h : reach x y) : x = y ∨ t.idxOf x < t.idxOf y := by
+    induction h with
+    | refl => exact Or.inl rfl
+    | tail _ he ih =>
+      have lt := before _ _ he
+      rcases ih with rfl|ih
+      · exact Or.inr lt
+      · exact Or.inr (lt_trans ih lt)
+  have rev (e : T) (he : e ∈ F) (c : T) (hr : reach e c) : c ∈ burn e t := by
+    let step := fun (s : Finset T) (d : T) =>
+      if d = e ∨ ∃ b ∈ s, ∃ v ∈ d.1, b.2 = some v then insert d s else s
+    have grow (q : List T) (s : Finset T) : s ⊆ q.foldl step s := by
+      induction q generalizing s with
+      | nil => exact Finset.Subset.refl _
+      | cons d q ih =>
+        apply Finset.Subset.trans _ (ih (step s d))
+        unfold step
+        split <;> simp
+    induction hr with
+    | refl => exact seed e t ((mem e).mpr he)
+    | @tail a b _ hab ih =>
+      have lt := before a b hab
+      obtain ⟨fa,fb,v,hv,hav⟩ := hab
+      obtain ⟨p,q,eq⟩ := List.append_of_mem ((mem b).mpr fb)
+      have nd := ht.2.1
+      rw [eq,List.map_append] at nd
+      have nb : b ∉ p := fun hy => (List.nodup_append.mp nd).2.2 _ (List.mem_map_of_mem hy) _ (List.mem_map_of_mem List.mem_cons_self) rfl
+      have ap : a ∈ p := by
+        by_contra hn
+        rw [eq,List.idxOf_append_of_notMem hn,List.idxOf_append_of_notMem nb,List.idxOf_cons_self] at lt
+        omega
+      have an : a ∉ b :: q := fun h => (List.nodup_append.mp nd).2.2 _ (List.mem_map_of_mem ap) _ (List.mem_map_of_mem h) rfl
+      have aux (l : List T) (s : Finset T) (h : a ∈ l.foldl step s) : a ∈ s ∨ a ∈ l := by
+        induction l generalizing s with
+        | nil => exact Or.inl h
+        | cons d l ih =>
+          rcases ih (step s d) h with h | h
+          · unfold step at h
+            split at h
+            · rcases Finset.mem_insert.mp h with heq | hs
+              · exact Or.inr (List.mem_cons.mpr (Or.inl heq))
+              · exact Or.inl hs
+            · exact Or.inl h
+          · exact Or.inr (List.mem_cons_of_mem _ h)
+      rw [eq] at ih ⊢
+      unfold burn at ih ⊢
+      rw [List.foldl_append] at ih ⊢
+      have hp := (aux (b :: q) (burn e p) ih).resolve_right an
+      rw [List.foldl_cons]
+      apply grow q (step (burn e p) b)
+      have cond : b = e ∨ ∃ z ∈ burn e p, ∃ w ∈ b.1, z.2 = some w := Or.inr ⟨a,hp,v,hv,hav⟩
+      unfold step
+      rw [if_pos cond]
+      simp
+  have rel (D : Finset T) (hd : D ⊆ F) (c : T) :
+      c ∈ lost D t ↔ ∃ e ∈ D, e ∈ down c := by
+    simp only [lost,Finset.mem_biUnion]
+    exact ⟨fun ⟨e,h,hb⟩ => ⟨e,h,Finset.mem_filter.mpr ⟨hd h,(src e t (fun z => (mem z).mp) c hb).2⟩⟩,
+      fun ⟨e,h,hr⟩ => ⟨e,h,rev e (hd h) c (Finset.mem_filter.mp hr).2⟩⟩
+  have formula (r b : ℕ) : M r b = ∑ S ∈ P.powersetCard r, Nat.choose (F.card-(cone S).card) b := by
+    let f := fun (D S : Finset T) => if Disjoint D (cone S) then (1:ℕ) else 0
+    have eq (S D : Finset T) (hd : D ⊆ F) : S ⊆ P \ lost D t ↔ S ⊆ P ∧ Disjoint D (cone S) := by
+      simp only [Finset.subset_iff,Finset.mem_sdiff,rel D hd,Finset.disjoint_left,cone,Finset.mem_biUnion]
+      constructor
+      · intro h
+        refine ⟨fun _ hc => (h hc).1,?_⟩
+        intro e he hx
+        obtain ⟨c,hc,hec⟩ := hx
+        exact (h hc).2 ⟨e,he,hec⟩
+      · rintro ⟨h,hh⟩ c hc
+        refine ⟨h hc,?_⟩
+        rintro ⟨e,he,hec⟩
+        exact hh he ⟨c,hc,hec⟩
+    unfold M
+    calc
+      _ = ∑ D ∈ F.powersetCard b, ∑ S ∈ P.powersetCard r, f D S := by
+        apply Finset.sum_congr rfl
+        intro D hd
+        rw [countK,← Finset.card_powersetCard]
+        unfold f
+        rw [← Finset.sum_filter,Finset.sum_const,smul_eq_mul,mul_one]
+        congr 1
+        ext S
+        simp only [Finset.mem_filter,Finset.mem_powersetCard,eq S D (Finset.mem_powersetCard.mp hd).1]
+        tauto
+      _ = _ := by
+        rw [Finset.sum_comm]
+        apply Finset.sum_congr rfl
+        intro S hs
+        have sub : cone S ⊆ F := by
+          intro c hc
+          obtain ⟨_,_,h⟩ := Finset.mem_biUnion.mp hc
+          exact (Finset.mem_filter.mp h).1
+        rw [← Finset.card_sdiff_of_subset sub,← Finset.card_powersetCard]
+        unfold f
+        rw [← Finset.sum_filter,Finset.sum_const,smul_eq_mul,mul_one]
+        congr 1
+        ext D
+        simp only [Finset.mem_filter,Finset.mem_powersetCard,Finset.subset_iff,Finset.mem_sdiff,Finset.disjoint_left]
+        clear * - D S
+        grind
+  intro hist r hr
+  rw [formula,Finset.card_filter]
+  apply Finset.sum_congr rfl
+  intro S hs
+  obtain ⟨hs,sz⟩ := Finset.mem_powersetCard.mp hs
+  have sub : cone S ⊆ F := by
     intro c hc
-    refine Finset.mem_sdiff.mpr ⟨sub hc,?_⟩
-    intro h
-    obtain ⟨e,he,hb⟩ := Finset.mem_biUnion.mp h
-    obtain ⟨ef,ne⟩ := Finset.mem_sdiff.mp (ds he)
-    apply ne
-    rw [← hcone]
-    exact Finset.mem_biUnion.mpr ⟨c,hc,Finset.mem_filter.mpr ⟨ef,(src e t (fun z => (mem z).mp) c hb).2⟩⟩
-  · intro h
-    exact (Finset.mem_sdiff.mp ((Finset.mem_powersetCard.mp h).1 (ad (Finset.mem_singleton_self a)))).2 ha
+    obtain ⟨_,_,h⟩ := Finset.mem_biUnion.mp hc
+    exact (Finset.mem_filter.mp h).1
+  split
+  · rename_i h; rw [h,sz,Nat.choose_self]
+  · rename_i h
+    have hlt := Finset.card_lt_card (show S ⊂ cone S from ⟨incl S hs, fun h' => h (Finset.Subset.antisymm h' (incl S hs))⟩)
+    have := Finset.card_le_card sub
+    apply Nat.choose_eq_zero_of_lt
+    omega
