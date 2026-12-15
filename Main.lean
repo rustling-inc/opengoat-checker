@@ -1,46 +1,76 @@
 import Mathlib
-import PEqualNP.Defs.Search
-import PEqualNP.Defs.ProofComplexity
 
-theorem OG.S0b075b70fb42d9b713000655c414a8c0 : open Classical PEqualNP.Search in ∀ F : CNF, let pick := fun {α : Type} (s : Finset α) (p : α → Prop) => @Finset.filter α p (fun _ => Classical.propDecidable _) s; let X := (F.flatten.map Prod.fst).toFinset; let I := (↥X ⊕ Fin F.length); let C := fun i : Fin F.length => F.get i; let D : I → ℕ := Sum.elim (fun _ => 2) (fun i => (C i).length); let V := (Finset.univ : Finset I).biUnion (fun t => (Finset.range (D t)).image (fun j => (t,j))); let R := fun (x : ↥X) (b : ℕ) (i : Fin F.length) (j : ℕ) => ∀ k : Fin (C i).length, k.val ≤ j → ((C i).get k).1 = x.val → ((decide (b = 1) = ((C i).get k).2) ↔ k.val = j); let H := fun (u v : I × ℕ) => (match u.1, v.1 with | .inl x, .inr i => R x u.2 i v.2 | _, _ => True); let E := fun u v : I × ℕ => u.1 ≠ v.1 ∧ H u v ∧ H v u; let A := fun a : Finset ℕ => fun x : ℕ => decide (x ∈ a); let M := X.powerset.filter (fun a => CNF.eval (A a) F = true); let P := fun (a : Finset ℕ) (i : Fin F.length) (j : ℕ) => ∃ k : Fin (C i).length, k.val = j ∧ Literal.eval (A a) ((C i).get k) = true ∧ ∀ l : Fin (C i).length, l.val < j → Literal.eval (A a) ((C i).get l) = false; let T := fun a : Finset ℕ => pick V (fun u => match u.1 with | .inl x => u.2 = (A a x.val).toNat | .inr i => P a i u.2); let B := fun S : Finset (I × ℕ) => pick X (fun x => ∃ h : x ∈ X, ((Sum.inl (⟨x,h⟩ : ↥X) : I), 1) ∈ S); ∀ a ∈ M, (T a).card = X.card + F.length := by
+theorem OG.S2d81c2c4123e17f2bfaf98c35605de92 : ∀ (F : Finset (Finset ℕ × Option ℕ)),
+let heads := fun p : List (Finset ℕ × Option ℕ) => (p.filterMap Prod.snd).toFinset
+let valid := fun t : List (Finset ℕ × Option ℕ) => ∀ (p : List (Finset ℕ × Option ℕ)) (c : (Finset ℕ × Option ℕ)) (q : List (Finset ℕ × Option ℕ)), t = p ++ c :: q → c ∈ F ∧ c.1 ⊆ heads p
+let cert := fun t : List (Finset ℕ × Option ℕ) => valid t ∧ (t.map Prod.snd).Nodup ∧ ∃ (p : List (Finset ℕ × Option ℕ)) (d : (Finset ℕ × Option ℕ)), t = p ++ [d] ∧ d.2 = none
+let used := fun t : List (Finset ℕ × Option ℕ) => ∀ (p : List (Finset ℕ × Option ℕ)) (c : Finset ℕ × Option ℕ) (q : List (Finset ℕ × Option ℕ)), t = p ++ c :: q → ∀ v : ℕ, c.2 = some v → ∃ d ∈ q, v ∈ d.1
+let edge := fun (c d : (Finset ℕ × Option ℕ)) => c ∈ F ∧ d ∈ F ∧ ∃ v ∈ d.1, c.2 = some v
+let reach := Relation.ReflTransGen edge
+let burn := fun (e : (Finset ℕ × Option ℕ)) (p : List (Finset ℕ × Option ℕ)) => p.foldl (fun (s : Finset (Finset ℕ × Option ℕ)) c => if c = e ∨ ∃ b ∈ s, ∃ v ∈ c.1, b.2 = some v then insert c s else s) ∅
+let lost := fun (D : (Finset (Finset ℕ × Option ℕ))) (t : (List (Finset ℕ × Option ℕ))) => D.biUnion (fun e => burn e t)
+let keep := fun (D : (Finset (Finset ℕ × Option ℕ))) (t : (List (Finset ℕ × Option ℕ))) => heads t \ ((lost D t).toList.filterMap Prod.snd).toFinset
+let P := F.filter (fun c => c.2 ≠ none)
+let down := fun c : Finset ℕ × Option ℕ => @Finset.filter _ (fun e => reach e c) (fun _ => Classical.propDecidable _) F
+let cone := fun S : Finset (Finset ℕ × Option ℕ) => S.biUnion down
+∀ (t : List (Finset ℕ × Option ℕ)), cert t → t.toFinset = F → used t →
+let live := fun D => P \ lost D t
+let M := fun (r b : ℕ) => ∑ D ∈ F.powersetCard b, Nat.choose (keep D t).card r
+let chain := ∀ c ∈ P, ∀ d ∈ P, reach c d ∨ reach d c
+let independent := ∀ c ∈ P, ∀ d ∈ P, reach c d → c = d
+let strictPairs := (P ×ˢ P).filter (fun z => z.1 ≠ z.2 ∧ z.1 ∈ down z.2)
+let unrelated := (P ×ˢ P).filter (fun z => z.1 ∉ down z.2 ∧ z.2 ∉ down z.1)
+let bad := fun r : ℕ => (P.powersetCard r).filter (fun S => r < (cone S).card)
+∀ a ∈ P, ∀ d ∈ P, strictPairs = {(a,d)} →
+∀ r : ℕ, bad (r+1) = (((P.erase a).erase d).powersetCard r).image (fun S => insert d S) := by
   classical
-  intro F pick X I C D V R H E A M P T B a ha
-  have sat := (Finset.mem_filter.mp ha).2
-  have ex (i : Fin F.length) : ∃ j, j < (C i).length ∧ P a i j := by
-    have hh := List.all_eq_true.mp sat (F.get i) (List.get_mem F i)
-    obtain ⟨l,hl,hv⟩ := List.any_eq_true.mp hh
-    obtain ⟨k,hk⟩ := List.mem_iff_get.mp hl
-    have h : ∃ j : ℕ, ∃ h : j < (C i).length, PEqualNP.Search.Literal.eval (A a) ((C i).get ⟨j,h⟩) = true :=
-      ⟨k.val,k.isLt,by change PEqualNP.Search.Literal.eval (A a) ((F.get i).get k) = true; rwa [hk]⟩
-    obtain ⟨hj,ht⟩ := Nat.find_spec h
-    refine ⟨Nat.find h,hj,⟨_,hj⟩,rfl,ht,?_⟩
-    intro m hm
-    exact Bool.eq_false_iff.mpr fun h' => (Nat.find_min h hm) ⟨m.isLt,h'⟩
-  have uniq (i : Fin F.length) (j k : ℕ) (hj : P a i j) (hk : P a i k) : j = k := by
-    obtain ⟨u,rfl,hu,hu'⟩ := hj
-    obtain ⟨v,rfl,hv,hv'⟩ := hk
-    rcases lt_trichotomy u.val v.val with h|h|h
-    · exact absurd hu (by rw [hv' u h]; decide)
-    · exact h
-    · exact absurd hv (by rw [hu' v h]; decide)
-  choose f hf hf' using ex
-  let g : I → ℕ := Sum.elim (fun x => (A a x.val).toNat) f
-  have gd (i : I) : g i < D i := by
-    cases i with
-    | inl x => change (A a x.val).toNat < 2; cases A a x.val <;> decide
-    | inr i => exact hf i
-  have eq : T a = Finset.univ.image (fun i : I => (i,g i)) := by
-    ext ⟨i,j⟩
-    simp only [T,pick,Finset.mem_filter,Finset.mem_image,Finset.mem_univ,true_and,Prod.mk.injEq,exists_eq_left]
-    constructor
-    · rintro ⟨_,h⟩
-      cases i with
-      | inl x => exact h.symm
-      | inr i => exact uniq i _ _ (hf' i) h
-    · rintro rfl
-      refine ⟨Finset.mem_biUnion.mpr ⟨i,Finset.mem_univ _,Finset.mem_image.mpr ⟨_,Finset.mem_range.mpr (gd i),rfl⟩⟩,?_⟩
-      cases i with
-      | inl x => rfl
-      | inr i => exact hf' i
-  rw [eq, Finset.card_image_of_injective _ (fun x y h => congrArg Prod.fst h)]
-  simp [I]
+  intro F heads valid cert used edge reach burn lost keep P down cone t ht hf hu live M
+  have pred : ∀ {x y}, reach x y → y ∈ P → x ∈ P := by
+    intro x y h
+    induction h with
+    | refl => exact id
+    | tail h he ih =>
+      intro _
+      obtain ⟨hb,_,v,_,hv⟩ := he
+      exact ih (Finset.mem_filter.mpr ⟨hb,by simp [hv]⟩)
+  have incl (S) (hs : S ⊆ P) : S ⊆ cone S := by
+    intro c hc
+    exact Finset.mem_biUnion.mpr ⟨c,hc,Finset.mem_filter.mpr ⟨(Finset.mem_filter.mp (hs hc)).1,Relation.ReflTransGen.refl⟩⟩
+  intro chain independent strictPairs unrelated bad a ha d hd pair r
+  have ad : (a,d) ∈ strictPairs := by rw [pair]; simp
+  obtain ⟨hne,had⟩ := (Finset.mem_filter.mp ad).2
+  change a ≠ d at hne
+  ext S
+  constructor
+  · intro h
+    obtain ⟨hS,hbig⟩ := Finset.mem_filter.mp h
+    obtain ⟨hs,sz⟩ := Finset.mem_powersetCard.mp hS
+    have ns : ¬ cone S ⊆ S := by
+      intro hsub
+      have := Finset.card_le_card hsub
+      omega
+    obtain ⟨x,hx,hxs⟩ := Set.not_subset.mp ns
+    obtain ⟨y,hy,hxy⟩ := Finset.mem_biUnion.mp hx
+    have hp : (x,y) ∈ strictPairs := Finset.mem_filter.mpr
+      ⟨Finset.mem_product.mpr ⟨pred (Finset.mem_filter.mp hxy).2 (hs hy), hs hy⟩,
+       fun he => hxs (by change x = y at he; rw [he]; exact hy), hxy⟩
+    rw [pair, Finset.mem_singleton, Prod.mk.injEq] at hp
+    obtain ⟨rfl,rfl⟩ := hp
+    refine Finset.mem_image.mpr ⟨S.erase y,Finset.mem_powersetCard.mpr ⟨?_,?_⟩, Finset.insert_erase hy⟩
+    · intro z hz
+      obtain ⟨ne,hz⟩ := Finset.mem_erase.mp hz
+      exact Finset.mem_erase.mpr ⟨ne,Finset.mem_erase.mpr ⟨by rintro rfl; contradiction,hs hz⟩⟩
+    · rw [Finset.card_erase_of_mem hy,sz]; omega
+  · intro h
+    obtain ⟨T,hT,rfl⟩ := Finset.mem_image.mp h
+    obtain ⟨hs,sz⟩ := Finset.mem_powersetCard.mp hT
+    have ds : d ∉ T := fun h => (Finset.mem_erase.mp (hs h)).1 rfl
+    have nas : a ∉ insert d T := by
+      simp only [Finset.mem_insert, not_or]
+      exact ⟨hne,fun h => (Finset.mem_erase.mp (Finset.mem_erase.mp (hs h)).2).1 rfl⟩
+    have sub : insert d T ⊆ P := Finset.insert_subset hd
+      (fun z hz => (Finset.mem_erase.mp (Finset.mem_erase.mp (hs hz)).2).2)
+    have size : (insert d T).card = r+1 := by rw [Finset.card_insert_of_notMem ds,sz]
+    refine Finset.mem_filter.mpr ⟨Finset.mem_powersetCard.mpr ⟨sub,size⟩,?_⟩
+    rw [← size]
+    exact Finset.card_lt_card ⟨incl _ sub,fun h => nas (h (Finset.mem_biUnion.mpr ⟨d,by simp,had⟩))⟩
