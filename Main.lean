@@ -1,77 +1,55 @@
 import Mathlib
 import PEqualNP.Defs.UniformTemplate
 
-theorem OG.S216b53de1618eefae04d16789ae32f46 : open PEqualNP.UniformTemplate in
+theorem OG.S9fc21d9c168bfab485f6191ddbd3ca7c : open PEqualNP.UniformTemplate in
 let B := ℕ → List Rule
 let Pred := ℕ → ℕ → ℕ → Prop
 let slot := fun (r a : ℕ) => 1 ≤ a ∧ a ≤ r
-let shape := fun (r : ℕ) (g : B) (k : ℕ) =>
-  0 < k ∧ (∀ j : ℕ, (g j).length = k) ∧ ∀ j d : ℕ, wfAux r d true j (g j) = true
-let reads := fun (r : ℕ) (g : B) (k : ℕ) (P : Pred) =>
-  ∀ (n m : ℕ) (T R : List Rule) (prv : List ℕ), 1 ≤ n →
-  let j := T.length
-  let Z := round n r m (T ++ g j ++ R) prv
-  ∀ t < n^r, Nat.testBit (getRel Z (j+k)) t = true ↔ P n m t
-let cert := fun (r : ℕ) (g : B) (k : ℕ) (P : Pred) => shape r g k ∧ reads r g k P
-let negB := fun (g : B) (j : ℕ) => g j ++ [Rule.not (j+(g j).length)]
-let exB := fun (a : ℕ) (g : B) (j : ℕ) => g j ++ [Rule.ex a (j+(g j).length)]
-let joinB := fun (op : ℕ → ℕ → Rule) (g h : B) (j : ℕ) =>
-  let i := j + (g j).length
-  g j ++ h i ++ [op i (i+(h i).length)]
-let andB := joinB Rule.and
-let orB := joinB Rule.or
-let ltB := fun (x y j : ℕ) => [Rule.lt x y]
-let allB := fun (x : ℕ) (gs : List B) => gs.foldr andB (fun _ => [Rule.eq x x])
-let anyB := fun (x : ℕ) (gs : List B) => gs.foldr orB (ltB x x)
-let below := fun (x y : ℕ) => negB (ltB y x)
-let inB := fun (a b x : ℕ) => negB (orB (ltB x a) (ltB b x))
-let sameB := fun (a b x y w j : ℕ) =>
-  [Rule.lt w a, Rule.lt b w, Rule.or (j+1) (j+2),
-   Rule.E x w, Rule.E y w, Rule.not (j+4), Rule.not (j+5),
-   Rule.and (j+4) (j+7), Rule.and (j+6) (j+5), Rule.or (j+8) (j+9),
-   Rule.and (j+3) (j+10), Rule.ex w (j+11), Rule.not (j+12)]
 let twins := fun (n m l h i j : ℕ) =>
   ∀ v < n, (v < l ∨ h < v) → adj m i v = adj m j v
-let safe := fun (r a b x y w : ℕ) =>
-  slot r a ∧ slot r b ∧ slot r x ∧ slot r y ∧ slot r w ∧
-  w ≠ a ∧ w ≠ b ∧ w ≠ x ∧ w ≠ y
-let ready := fun (r a b z w : ℕ) (xs : List ℕ) =>
-  slot r a ∧ slot r b ∧ slot r z ∧ slot r w ∧
-  z ≠ a ∧ z ≠ b ∧ w ≠ a ∧ w ≠ b ∧ w ≠ z ∧
-  ∀ x ∈ xs, slot r x ∧ z ≠ x ∧ w ≠ x
 let covers := fun (a b : ℕ) (xs : List ℕ) (n m t v : ℕ) =>
   ∃ x ∈ xs, dig n t x ≤ v ∧ twins n m (dig n t a) (dig n t b) (dig n t x) v
 let total := fun (a b : ℕ) (xs : List ℕ) (n m t : ℕ) =>
   ∀ v < n, dig n t a ≤ v → v ≤ dig n t b → covers a b xs n m t v
-let sampleB := fun (a b z w x : ℕ) => andB (below x z) (sameB a b x z w)
-let coverB := fun (a b z w : ℕ) (xs : List ℕ) =>
-  anyB a (xs.map (sampleB a b z w))
-let missB := fun (a b z w : ℕ) (xs : List ℕ) =>
-  andB (inB a b z) (negB (coverB a b z w xs))
-let totalB := fun (a b z w : ℕ) (xs : List ℕ) => negB (exB z (missB a b z w xs))
 let inList := fun (a b : ℕ) (xs : List ℕ) (n m t : ℕ) =>
   ∀ x ∈ xs, dig n t a ≤ dig n t x ∧ dig n t x ≤ dig n t b
-let memberB := fun (a b : ℕ) (xs : List ℕ) => allB a (xs.map (inB a b))
-let pairs := fun xs : List ℕ =>
-  (xs.foldr (fun (x : ℕ) (s : List ℕ × List (ℕ × ℕ)) =>
-    (x :: s.1, s.1.map (fun y => (x,y)) ++ s.2)) ([],[])).2
 let apart := fun (a b n m t : ℕ) (x y : ℕ) =>
   dig n t x < dig n t y ∧ ¬ twins n m (dig n t a) (dig n t b) (dig n t x) (dig n t y)
-let cmpB := fun (a b w : ℕ) (e : ℕ × ℕ) =>
-  andB (ltB e.1 e.2) (negB (sameB a b e.1 e.2 w))
-let sepB := fun (a b w : ℕ) (xs : List ℕ) => allB a ((pairs xs).map (cmpB a b w))
 let goal := fun (a b : ℕ) (xs : List ℕ) (n m t : ℕ) =>
   inList a b xs n m t ∧ xs.Pairwise (apart a b n m t) ∧ total a b xs n m t
-let checkB := fun (a b z w : ℕ) (xs : List ℕ) =>
-  andB (memberB a b xs) (andB (sepB a b w xs) (totalB a b z w xs))
-let price := fun k : ℕ => 13 + 22*k + 17*(k*(k-1)/2)
-∀ r a b z w xs, ready r a b z w xs →
-  (∀ x ∈ xs, safe r a b x z w) ∧
-  (∀ x ∈ xs, ∀ y ∈ xs, safe r a b x y w) := by
-  intro B Pred slot shape reads cert negB exB joinB andB orB ltB allB anyB below inB sameB twins safe ready covers total sampleB coverB missB totalB inList memberB pairs apart cmpB sepB goal checkB price r a b z w xs h
-  obtain ⟨ha,hb,hz,hw,_,_,wa,wb,wz,allx⟩ := h
+let least := fun (n m l h v : ℕ) =>
+  v < n ∧ l ≤ v ∧ v ≤ h ∧ ∀ u < n, l ≤ u → u ≤ h → twins n m l h v u → v ≤ u
+let values := fun (n t : ℕ) (xs : List ℕ) => xs.map (dig n t)
+let ordered := fun (n t : ℕ) (xs : List ℕ) => (values n t xs).Pairwise (fun x y => x < y)
+let exactList := fun (a b : ℕ) (xs : List ℕ) (n m t : ℕ) =>
+  ordered n t xs ∧ ∀ v : ℕ, v ∈ values n t xs ↔ least n m (dig n t a) (dig n t b) v
+∀ (n m t a b : ℕ) (xs : List ℕ), 1 ≤ n → goal a b xs n m t → exactList a b xs n m t := by
+  intro B Pred slot twins covers total inList apart goal least values ordered exactList n m t a b xs hn hg
+  obtain ⟨inside,sep,allv⟩ := hg
+  have bound (x) : PEqualNP.UniformTemplate.dig n t x < n := by
+    unfold PEqualNP.UniformTemplate.dig
+    first | exact Nat.mod_lt _ hn | (split_ifs <;> first | exact Nat.mod_lt _ hn | omega)
+  have diff (x) (hx : x ∈ xs) (y) (hy : y ∈ xs)
+      (he : twins n m (PEqualNP.UniformTemplate.dig n t a) (PEqualNP.UniformTemplate.dig n t b) (PEqualNP.UniformTemplate.dig n t x) (PEqualNP.UniformTemplate.dig n t y)) : x = y := by
+    by_contra ne
+    have pair : xs.Pairwise (fun i j => ¬ twins n m (PEqualNP.UniformTemplate.dig n t a) (PEqualNP.UniformTemplate.dig n t b) (PEqualNP.UniformTemplate.dig n t i) (PEqualNP.UniformTemplate.dig n t j)) :=
+      sep.imp (fun h => h.2)
+    have sym : ∀ {i j}, (¬ twins n m (PEqualNP.UniformTemplate.dig n t a) (PEqualNP.UniformTemplate.dig n t b) (PEqualNP.UniformTemplate.dig n t i) (PEqualNP.UniformTemplate.dig n t j)) → ¬ twins n m (PEqualNP.UniformTemplate.dig n t a) (PEqualNP.UniformTemplate.dig n t b) (PEqualNP.UniformTemplate.dig n t j) (PEqualNP.UniformTemplate.dig n t i) :=
+      fun h q => h (fun u hu ho => (q u hu ho).symm)
+    letI : Std.Symm (fun i j => ¬ twins n m (PEqualNP.UniformTemplate.dig n t a) (PEqualNP.UniformTemplate.dig n t b) (PEqualNP.UniformTemplate.dig n t i) (PEqualNP.UniformTemplate.dig n t j)) := ⟨fun _ _ => sym⟩
+    exact pair.forall hx hy ne he
   constructor
-  · intro x hx
-    exact ⟨ha,hb,(allx x hx).1,hz,hw,wa,wb,(allx x hx).2.2,wz⟩
-  · intro x hx y hy
-    exact ⟨ha,hb,(allx x hx).1,(allx y hy).1,hw,wa,wb,(allx x hx).2.2,(allx y hy).2.2⟩
+  · exact List.pairwise_map.mpr (sep.imp fun h => h.1)
+  intro v
+  constructor
+  · intro hv
+    obtain ⟨x,hx,rfl⟩ := List.mem_map.mp hv
+    refine ⟨bound _,(inside x hx).1,(inside x hx).2,?_⟩
+    intro u hu l r h
+    obtain ⟨y,hy,le,hyu⟩ := allv u hu l r
+    have e := diff x hx y hy (fun i hi ho => (h i hi ho).trans (hyu i hi ho).symm)
+    exact e.symm ▸ le
+  · rintro ⟨hv,l,r,h⟩
+    obtain ⟨x,hx,le,e⟩ := allv v hv l r
+    have g := h _ (bound x) (inside x hx).1 (inside x hx).2 (fun i hi ho => (e i hi ho).symm)
+    exact List.mem_map.mpr ⟨x,hx,le.antisymm g⟩
