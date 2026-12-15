@@ -1,6 +1,6 @@
 import Mathlib
 
-theorem OG.Sac120add3735941ab3bdf91fe0c65160 : ∀ (F : Finset (Finset ℕ × Option ℕ)),
+theorem OG.S27c4a9aebcb138b60f67da2677848cad : ∀ (F : Finset (Finset ℕ × Option ℕ)),
 let heads := fun p : List (Finset ℕ × Option ℕ) => (p.filterMap Prod.snd).toFinset
 let valid := fun t : List (Finset ℕ × Option ℕ) => ∀ (p : List (Finset ℕ × Option ℕ)) (c : (Finset ℕ × Option ℕ)) (q : List (Finset ℕ × Option ℕ)), t = p ++ c :: q → c ∈ F ∧ c.1 ⊆ heads p
 let cert := fun t : List (Finset ℕ × Option ℕ) => valid t ∧ (t.map Prod.snd).Nodup ∧ ∃ (p : List (Finset ℕ × Option ℕ)) (d : (Finset ℕ × Option ℕ)), t = p ++ [d] ∧ d.2 = none
@@ -17,11 +17,9 @@ let cone := fun S : Finset (Finset ℕ × Option ℕ) => S.biUnion down
 let live := fun D => P \ lost D t
 let M := fun (r b : ℕ) => ∑ D ∈ F.powersetCard b, Nat.choose (keep D t).card r
 let pos := fun e : Finset ℕ × Option ℕ => t.idxOf e
-let pre := fun k : ℕ => P.filter (fun c => pos c < k)
-let barrier := fun k : ℕ => ∀ c ∈ pre k, ∀ d ∈ P \ pre k, c ∈ down d
-let tails := fun (k b : ℕ) => (F.powersetCard b).filter (fun D => k ≤ (keep D t).card)
-let avoid := fun (k b : ℕ) => (F \ pre k).powersetCard b
-∀ k b : ℕ, barrier k → tails k b ⊆ avoid k b := by
+let count := fun e : Finset ℕ × Option ℕ => (keep {e} t).card
+let extra := fun e : Finset ℕ × Option ℕ => P.filter (fun d => pos e < pos d ∧ e ∉ down d)
+∀ e ∈ F, count e = pos e + (extra e).card := by
   classical
   intro F heads valid cert used edge reach burn lost keep P down cone t ht hf hu live M
   have pred : ∀ {x y}, reach x y → y ∈ P → x ∈ P := by
@@ -183,23 +181,30 @@ let avoid := fun (k b : ℕ) => (F \ pre k).powersetCard b
       rw [xd,eq,List.idxOf_append_of_notMem (by have := List.nodup_append.mp (eq ▸ nd : (p ++ [d]).Nodup); exact fun hm => this.2.2 d hm d (by simp) rfl)] at ix
       rw [eq,List.length_append,List.length_singleton] at plen
       omega
-  intro pos pre barrier tails avoid k b bar D hd
-  obtain ⟨h,hsize⟩ := Finset.mem_filter.mp hd
-  obtain ⟨hs,sz⟩ := Finset.mem_powersetCard.mp h
-  rw [countK] at hsize
-  refine Finset.mem_powersetCard.mpr ⟨?_,sz⟩
-  intro e he
-  refine Finset.mem_sdiff.mpr ⟨hs he,?_⟩
-  intro ep
-  have sub : P \ lost D t ⊆ pre k := by
-    intro c hc
-    obtain ⟨cp,cl⟩ := Finset.mem_sdiff.mp hc
-    by_contra hn
-    exact cl ((rel D hs c).mpr ⟨e,he,bar e ep c (Finset.mem_sdiff.mpr ⟨cp,hn⟩)⟩)
-  have ss : P \ lost D t ⊂ pre k := ⟨sub, fun g => (Finset.mem_sdiff.mp (g ep)).2
-    (Finset.mem_biUnion.mpr ⟨e,he,seed e t ((mem e).mpr (hs he))⟩)⟩
-  have bound : (pre k).card ≤ k := by
-    by_cases h : k < F.card
-    · exact (early k h).le
-    · exact le_trans (Finset.card_le_card (show pre k ⊆ F from fun c hc => (Finset.mem_filter.mp (Finset.mem_filter.mp hc).1).1)) (by omega)
-  exact (not_lt_of_ge hsize) ((Finset.card_lt_card ss).trans_le bound)
+  intro pos count extra e he
+  unfold count
+  rw [countK]
+  have sub : ({e} : Finset T) ⊆ F := Finset.singleton_subset_iff.mpr he
+  have eq : P \ lost {e} t = (P.filter fun d => pos d < pos e) ∪ extra e := by
+    ext d
+    simp only [Finset.mem_sdiff,rel _ sub,Finset.mem_singleton,exists_eq_left,Finset.mem_union,extra,Finset.mem_filter]
+    constructor
+    · rintro ⟨hd,h⟩
+      rcases lt_trichotomy (pos d) (pos e) with lt|eq|lt
+      · exact Or.inl ⟨hd,lt⟩
+      · have ed := (List.idxOf_inj ((mem e).mpr he)).mp eq.symm
+        subst d
+        exact False.elim (h (Finset.mem_filter.mpr ⟨he,Relation.ReflTransGen.refl⟩))
+      · exact Or.inr ⟨hd,lt,h⟩
+    · rintro (⟨hd,lt⟩|⟨hd,_,h⟩)
+      · refine ⟨hd,?_⟩
+        intro hr
+        rcases ord _ _ (Finset.mem_filter.mp hr).2 with rfl|h
+        · exact lt_irrefl _ lt
+        · exact lt_asymm lt h
+      · exact ⟨hd,h⟩
+  have dis : Disjoint (P.filter fun d => pos d < pos e) (extra e) :=
+    Finset.disjoint_left.mpr fun d hd hx => lt_asymm (Finset.mem_filter.mp hd).2 (Finset.mem_filter.mp hx).2.1
+  have lt : pos e < F.card := by rw [plen]; exact List.idxOf_lt_length_iff.mpr ((mem e).mpr he)
+  rw [eq,Finset.card_union_of_disjoint dis]
+  exact congrArg (· + (extra e).card) (early _ lt)
