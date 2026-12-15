@@ -1,6 +1,6 @@
 import Mathlib
 
-theorem OG.S5476a2ba485897fa18ed9b65302b55cf : let I := Fin 3
+theorem OG.S6babbb85f52d4b6fa298b1f5159a5274 : let I := Fin 3
 let L := Option I × Bool
 let W := List L
 let J := Option I
@@ -30,19 +30,22 @@ let compact := fun w : W => ¬ ∃ u v a b c d, w = block u v a b c d
 let normal := fun w : W => compact w ∧ ∀ u v a b c, w = tri u v a b c → b = red
 let reduction := fun (s : Str) (w z : W) =>
   legal z ∧ kept z = kept w ∧ z.length ≤ w.length ∧ phase z = phase w ∧ agrees s w z
-∀ w : W, goal w → ¬ caps w → normal w ∧ w.length = 3 ∧ kept w = w := by
-  intro I L W J red skip kept legal good Str hit caps goal phase Ratios nonzero tri block edge bridge law agrees loose cost compact normal reduction w hw hn
-  have hk : ¬ (kept w).length ≤ 2 := fun h => hn ⟨hw.1,h⟩
-  have hl := hw.2.resolve_right hk
-  have hle : (kept w).length ≤ w.length := List.length_filter_le _ _
-  have eq : kept w = w := by
-    apply List.Sublist.eq_of_length (List.filter_sublist)
-    change (kept w).length = w.length
-    omega
-  refine ⟨⟨?_,?_⟩,by omega,eq⟩
-  · rintro ⟨u,v,a,b,c,d,rfl⟩
-    simp [block,W,L] at hl
-    <;> omega
-  · rintro u v a b c rfl
-    have mem : skip b ∈ kept (tri u v a b c) := by rw [eq]; simp [tri,W,L]
-    simp [kept,skip,W,L] at mem
+∀ (s : Str) (r : Ratios), nonzero r → law s r →
+  ∀ (u v : W) (a b c : J), caps (tri u v a b c) →
+    agrees s (tri u v a b c) (tri u v a red c) := by
+  intro I L W J red skip kept legal good Str hit caps goal phase Ratios nonzero tri block edge bridge law agrees loose cost compact normal reduction s r nz hl u v a b c hc i
+  have rule (x y : W) (p q t w : J) (h : caps (block x y p q t w)) :
+      s i (block x y p q t w) = 0 ↔ s i (edge x y p w) = 0 := by
+    have e := hl x y p q t w h i
+    have he : (s i (block x y p q t w) : ℚ) = 0 ↔ (s i (edge x y p w) : ℚ) = 0 := by
+      rw [e,mul_eq_zero,or_iff_right (nz _ _ _ _ _ _)]
+    exact_mod_cast he
+  have cap : caps (bridge u v a b c) := by
+    cases a <;> cases b <;> simpa [caps,legal,kept,bridge,tri,skip,red,J,W,L,List.filter_append] using hc
+  have l : block (u ++ [skip a]) v b red red c = bridge u v a b c := by simp [block,bridge,W,L,List.append_assoc]
+  have h : block u (skip c :: v) a b red red = bridge u v a b c := by simp [block,bridge,W,L,List.append_assoc]
+  have one := rule (u ++ [skip a]) v b red red c (l.symm ▸ cap)
+  have two := rule u (skip c :: v) a b red red (h.symm ▸ cap)
+  rw [l] at one
+  rw [h] at two
+  simpa [tri,edge,W,L,List.append_assoc] using one.symm.trans two
