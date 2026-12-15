@@ -1,8 +1,50 @@
 import Mathlib
 
-theorem OG.Sbc6879704301879c102aab39b2e2e28c : let X : Finset (ℕ × ℕ) := {(0,0),(0,1),(0,2),(0,3),(0,4),(1,0),(1,2),(1,5),(1,6),(2,1),(2,2),(2,6),(3,0),(3,4),(3,6),(4,2),(4,3),(4,5),(5,1),(5,3),(5,5),(5,6),(6,1),(6,4),(6,5)}; let Y : Finset (ℕ × ℕ) := {(0,0),(0,1),(0,2),(0,3),(1,0),(1,1),(1,4),(1,5),(2,2),(2,3),(2,4),(2,5),(3,0),(3,2),(3,4),(3,6),(4,1),(4,3),(4,4),(4,6),(5,1),(5,2),(5,5),(5,6),(6,0),(6,3),(6,5),(6,6)}; let Z : Finset (ℕ × ℕ) := {(0,0),(0,1),(0,2),(0,4),(1,0),(1,2),(1,3),(1,5),(2,1),(2,3),(2,4),(2,5),(3,1),(3,2),(3,3),(3,6),(4,0),(4,3),(4,4),(4,6),(5,0),(5,1),(5,5),(5,6),(6,2),(6,4),(6,5),(6,6)}; let S : Finset (ℕ × ℕ × ℕ) := {(4,4,5),(4,4,2),(4,0,5),(2,0,6),(2,4,1),(1,4,2),(1,1,6),(3,1,1),(3,3,5),(2,3,0),(4,6,0),(6,6,1),(6,3,4),(6,2,2),(5,2,0),(5,0,3),(3,5,3),(0,5,4)}; let a : ℕ → ℕ := fun i => if i = 0 then 20 else if i = 1 then 8 else if i = 2 then 6 else if i = 3 then 10 else if i = 4 then 2 else if i = 5 then 17 else if i = 6 then 14 else 21; let b : ℕ → ℕ := fun i => if i = 0 then 4 else if i = 1 then 9 else if i = 2 then 16 else if i = 3 then 11 else if i = 4 then 1 else if i = 5 then 19 else if i = 6 then 13 else 21; let c : ℕ → ℕ := fun i => if i = 0 then 12 else if i = 1 then 7 else if i = 2 then 3 else if i = 3 then 18 else if i = 4 then 15 else if i = 5 then 0 else if i = 6 then 5 else 21; let last : ℕ × ℕ × ℕ → ℕ := fun p => let d := if a p.1 ≤ b p.2.1 then b p.2.1 else a p.1; if d ≤ c p.2.2 then c p.2.2 else d; S.card = 18 ∧ (∀ i j k : ℕ, i < 7 → j < 7 → k < 7 → ((i,j,k) ∈ S ↔ (i,j) ∉ X ∧ (i,k) ∉ Y ∧ (j,k) ∉ Z)) ∧ ∀ p ∈ S, ∀ q ∈ S, last p = last q → p = q := by
-  intro X Y Z S a b c last
-  refine ⟨by decide +kernel +revert,?_,by decide +kernel +revert⟩
-  have check : ∀ i j k : Fin 7, ((i.val,j.val,k.val) ∈ S ↔ (i.val,j.val) ∉ X ∧ (i.val,k.val) ∉ Y ∧ (j.val,k.val) ∉ Z) := by decide +kernel +revert
-  intro i j k hi hj hk
-  exact check ⟨i,hi⟩ ⟨j,hj⟩ ⟨k,hk⟩
+theorem OG.S7f7c2d98c1b58c1231e587826964e885 : let I := Fin 3
+let U := I → ℚ
+let T := U →ₗ[ℚ] U
+let F := U →ₗ[ℚ] ℚ
+let axis := fun (u : U) (i : I) => ∀ c, u c ≠ 0 ↔ c = i
+let profile := fun (S K : I → T) (P : T) (z : U) =>
+  (∀ c : I, P z c ≠ 0) ∧
+  (∀ i : I, axis (P (K i z)) i) ∧
+  (∀ i j : I, axis (P (S j (K i z))) i) ∧
+  (∀ i : I, axis (P (K i (S 2 z))) i)
+let aligned := fun (S K : I → T) (v : F) (w : I → U) =>
+  ∀ i : I, ∀ u : U, S i u = K i u + v u • w i
+let diag := fun (P H : T) => ∀ c : I, ∃ d : ℚ, d ≠ 0 ∧ ∀ u : U, P (H u) c = d * P u c
+∀ (P H : T) (k : I → U), (∀ i, axis (P (k i)) i) → (∀ i, axis (P (H (k i))) i) → diag P H := by
+  intro I U T F axis profile aligned diag P H k a b
+  unfold U at *
+  have off (i j : I) (h : j ≠ i) : P (k i) j = 0 := by
+    by_contra hn
+    exact h ((a i j).mp hn)
+  have li : LinearIndependent ℚ k := by
+    rw [Fintype.linearIndependent_iff]
+    intro g hg j
+    have e := congrArg (fun v : U => P v j) hg
+    simp only [map_sum,map_smul,Finset.sum_apply,Pi.smul_apply,smul_eq_mul,map_zero,Pi.zero_apply] at e
+    change (∑ i, g i • P (k i) : I → ℚ) j = 0 at e
+    rw [Finset.sum_apply,Finset.sum_eq_single j] at e
+    · exact (mul_eq_zero.mp e).resolve_right ((a j j).mpr rfl)
+    · intro i _ ne
+      change g i * P (k i) j = 0
+      rw [off i j ne.symm,mul_zero]
+    · simp
+  have span : Submodule.span ℚ (Set.range k) = ⊤ := li.span_eq_top_of_card_eq_finrank (by simp [I])
+  intro c
+  let d := P (H (k c)) c / P (k c) c
+  refine ⟨d,div_ne_zero ((b c c).mpr rfl) ((a c c).mpr rfl),?_⟩
+  intro u
+  have hu : u ∈ Submodule.span ℚ (Set.range k) := by rw [span]; trivial
+  induction hu using Submodule.span_induction with
+  | mem x hx =>
+    obtain ⟨i,rfl⟩ := hx
+    by_cases h : c = i
+    · subst i
+      exact (div_mul_cancel₀ _ ((a c c).mpr rfl)).symm
+    rw [off i c h,mul_zero]
+    exact not_ne_iff.mp (fun hn => h ((b i c).mp hn))
+  | zero => simp [U]
+  | add x y _ _ hx hy => simp [U,map_add,hx,hy,mul_add]
+  | smul r x _ hx => simp [U,map_smul,hx,mul_left_comm]
