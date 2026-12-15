@@ -1,8 +1,22 @@
 import Mathlib
 
-theorem OG.S8f80e526f8fbe18cb94cdc781fc53fb0 : (∀ (X U : Fin 3 → ℤ) (G J : (Fin 3 → ℤ) →ₗ[ℤ] (Fin 3 → ℤ)), X 1 ≠ 0 → X 2 = 0 → U 1 ≠ 0 → U 2 = 0 → J X 2 = 0 → J U 2 ≠ 0 → G U 1 ≠ 0 → G U 2 = 0 → G U 0 * U 1 = G U 1 * U 0 → G (G X) 2 = 0 → J (G U) 2 ≠ 0 ∧ ∃ m s t : ℤ, m ≠ 0 ∧ ∀ i, m * G (G X) i = s * X i + t * U i) → (∀ (Y T : Fin 3 → ℤ) (R N : (Fin 3 → ℤ) →ₗ[ℤ] (Fin 3 → ℤ)), Y 0 = 0 → Y 1 ≠ 0 → Y 2 = 0 → R Y 2 = 0 → N Y 2 ≠ 0 → T 0 = 0 → T 2 ≠ 0 → R T 2 ≠ 0 → N ![0,1,0] 2 ≠ 0 ∧ ∀ v, v 0 = 0 → v 2 ≠ 0 → R v 2 ≠ 0) → (∀ (X U Y T : Fin 3 → ℤ) (G R J N : (Fin 3 → ℤ) →ₗ[ℤ] (Fin 3 → ℤ)) (m s t : ℤ), let L := G X; let W := R Y; let D := R W; let V := G (G L); Y 0 = 0 → Y 1 ≠ 0 → Y 2 = 0 → W 0 ≠ 0 → W 2 = 0 → T 0 = 0 → T 2 ≠ 0 → L 0 = 0 → L 2 ≠ 0 → U 0 ≠ 0 → G U 0 ≠ 0 → G U 2 = 0 → J L 2 = 0 → J (G U) 2 ≠ 0 → m ≠ 0 → G L 1 ≠ 0 → (∀ i, m * G L i = s * X i + t * U i) → D 2 ≠ 0 → R D 1 ≠ 0 → N ![0,1,0] 2 ≠ 0 → V 0 * R D 0 = 0 → V 2 * R D 2 = 0 → J V 2 * N (R D) 2 = 0 → G L 0 * D 0 = 0 → (∀ v, v 0 = 0 → v 2 ≠ 0 → R v 2 ≠ 0) → (∀ i, R T i * T 2 = T i * R T 2) → (∀ v, v 0 = 0 → R v 0 = 0 → ∀ i, v i * T 2 = T i * v 2) → R (R ![1,1,1]) 0 ≠ 0 → t = 0 ∧ X 0 = 0 ∧ D 0 ≠ 0 ∧ R D 2 = 0) → ∀ (X U Y T : Fin 3 → ℤ) (G R J N : (Fin 3 → ℤ) →ₗ[ℤ] (Fin 3 → ℤ)), let L := G X; let W := R Y; let D := R W; let V := G (G L); Y 0 = 0 → Y 1 ≠ 0 → Y 2 = 0 → W 0 ≠ 0 → W 2 = 0 → T 0 = 0 → T 2 ≠ 0 → L 0 = 0 → L 2 ≠ 0 → U 0 ≠ 0 → G U 0 ≠ 0 → G U 2 = 0 → J L 2 = 0 → X 1 ≠ 0 → X 2 = 0 → U 1 ≠ 0 → U 2 = 0 → J X 2 = 0 → J U 2 ≠ 0 → G U 1 ≠ 0 → G U 0 * U 1 = G U 1 * U 0 → G L 2 = 0 → G L 1 ≠ 0 → D 2 ≠ 0 → R D 1 ≠ 0 → N Y 2 ≠ 0 → V 0 * R D 0 = 0 → V 2 * R D 2 = 0 → J V 2 * N (R D) 2 = 0 → G L 0 * D 0 = 0 → R T 2 ≠ 0 → (∀ i, R T i * T 2 = T i * R T 2) → (∀ v, v 0 = 0 → R v 0 = 0 → ∀ i, v i * T 2 = T i * v 2) → R (R ![1,1,1]) 0 ≠ 0 → X 0 = 0 ∧ D 0 ≠ 0 ∧ R D 2 = 0 ∧ ∃ m s : ℤ, m ≠ 0 ∧ ∀ i, m * G L i = s * X i := by
-  intro h1 h2 h3 X U Y T G R J N L W D V y0 y1 y2 w0 w2 t0 t2 l0 l2 u0 g0 g2 jl x1 x2 u1 u2 jx ju g1 gu gl2 gl1 d2 rd1 ny v0 v2 jv gd rt ht hv hr
-  obtain ⟨jgu,m,s,t,hm,eq⟩ := h1 X U G J x1 x2 u1 u2 jx ju g1 g2 gu gl2
-  obtain ⟨nn,hn⟩ := h2 Y T R N y0 y1 y2 w2 ny t0 t2 rt
-  obtain ⟨tz,x0,d0,rd2⟩ := h3 X U Y T G R J N m s t y0 y1 y2 w0 w2 t0 t2 l0 l2 u0 g0 g2 jl jgu hm gl1 eq d2 rd1 nn v0 v2 jv gd hn ht hv hr
-  exact ⟨x0,d0,rd2,m,s,hm,fun i => by simpa [tz,L] using eq i⟩
+theorem OG.Sf6e323c0017163e41a743f04fc7b3165 : ∀ (F : Finset (Finset ℕ × Option ℕ)),
+  let A := fun X : Finset ℕ => F.filter (fun c => c.1 ⊆ X)
+  let H := fun S : Finset (Finset ℕ × Option ℕ) => (S.toList.filterMap Prod.snd).toFinset
+  let W := fun n : ℕ => ((fun S => A (H S))^[n]) ∅
+  let Y := fun n : ℕ => (W n).image Prod.snd
+  let L := fun p : Option ℕ → ℕ => ∀ c ∈ F, p c.2 ≤ 1 ∨ ∃ v ∈ c.1, p c.2 ≤ p (some v) + 1
+  ∀ p, L p → ∀ n : ℕ, ∀ y ∈ Y n, p y ≤ n := by
+  intro F A H W Y L p hp n
+  induction n with
+  | zero => simp [Y,W]
+  | succ n ih =>
+    intro y hy
+    obtain ⟨c,hc,rfl⟩ := Finset.mem_image.mp hy
+    have eq : W (n+1) = A (H (W n)) := Function.iterate_succ_apply' _ _ _
+    rw [eq] at hc
+    obtain ⟨cf,sub⟩ := Finset.mem_filter.mp hc
+    rcases hp c cf with h|⟨v,hv,h⟩
+    · omega
+    obtain ⟨d,hd,he⟩ := List.mem_filterMap.mp (List.mem_toFinset.mp (sub hv))
+    exact h.trans (Nat.add_le_add_right (ih _ (Finset.mem_image.mpr ⟨d,Finset.mem_toList.mp hd,he⟩)) 1)
