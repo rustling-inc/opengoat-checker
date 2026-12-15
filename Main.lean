@@ -1,6 +1,6 @@
 import Mathlib
 
-theorem OG.Sa8df7f8d8ff0cb9ddeac165d3b0b70c7 : let D := Fin 3 × Fin 3;
+theorem OG.S71dca63f6191585676d9aa6021214352 : let D := Fin 3 × Fin 3;
 let Z := D → ℤ;
 let Mat := D → Z;
 let dot := fun (x y : Z) => ∑ i : D, x i * y i;
@@ -59,10 +59,18 @@ let test := fun (z : W → Z) (c : I) (ws : List W) => survives (rejected z c ws
 let predicts := fun (A B : L → M) (x y : V) (C : M) (c : I) (w : W) =>
   ((∑ i : I, ∑ j : I, C i j * run A x w i * run B y w.reverse j) ≠ 0 ↔ good c w);
 
-∀ (z : W → Z) (c : I) (ws : List W) (u : Z), (u ∈ rejected z c ws ↔ ∃ w ∈ ws, ¬ good c w ∧ z w = u) ∧ (u ∈ accepted z c ws ↔ ∃ w ∈ ws, good c w ∧ z w = u) := by
+∀ w : W, w ∈ short ↔ blanks w ≤ 1 ∧ w.length ≤ 2 := by
   intro D Z Mat dot times act oneQ tr adj scaled pivot raw St start advance build kills right balance box bound grow cap small feasible survives combine basisAt I V M L W letters col holes blanks pairs short triples mid ends both need good flag run prod rejected accepted test predicts
-  intro z c ws u
-  have h (w : W) : flag c w = true ↔ good c w := by simp [flag, good]
-  simp only [rejected, accepted, List.mem_toFinset, List.mem_map, List.mem_filter,
-    Bool.not_eq_true', Bool.eq_false_iff, ne_eq, h, and_assoc]
-  all_goals simp
+  intro w
+  have allmem (e : L) : e ∈ letters := by simp [letters]
+  simp only [short, List.mem_filter, decide_eq_true_eq]
+  rw [and_comm]
+  apply and_congr_right
+  intro _
+  simp only [List.mem_append, List.mem_singleton, pairs, List.mem_flatMap, List.mem_map, allmem, true_and]
+  rcases w with _ | ⟨a, _ | ⟨b, _ | ⟨d, t⟩⟩⟩ <;> simp 
+  constructor
+  · intro x h
+    cases h
+  · intro x y h
+    cases h
