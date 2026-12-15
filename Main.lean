@@ -1,13 +1,18 @@
 import Mathlib
 
-theorem OG.S8a0ce2d0c19eac1269fa4c5d29273ea5 : ∀ n m s : ℕ, 0 < n → 0 < m → ¬ n ∣ m →
-  let q := m / n
-  (2*q+1)*(m*n) ≤ m*m + q*(q+1)*s → n*n < s := by
-  intro n m s hn _ h q hle
-  have a : q*n < m := lt_of_le_of_ne (Nat.div_mul_le_self m n) (fun eq => h ⟨q,eq.symm.trans (Nat.mul_comm q n)⟩)
-  have b : m < (q+1)*n := (Nat.div_lt_iff_lt_mul hn).mp (Nat.lt_succ_self q)
-  by_contra! hbad
-  have pos : (0:ℤ) < (m - (q:ℤ)*n)*(((q:ℤ)+1)*n-m) := mul_pos (sub_pos.mpr (by exact_mod_cast a)) (sub_pos.mpr (by exact_mod_cast b))
-  have bad := hle.trans (Nat.add_le_add_left (Nat.mul_le_mul_left (q*(q+1)) hbad) _)
-  zify at bad
-  nlinarith only [bad,pos]
+theorem OG.S07649088de118d6fa47253767112d16f : ∀ d e t : ℕ → ℕ, (Finset.range 7).sum d ≤ 25 → (Finset.range 7).sum e ≤ 28 → (Finset.range 7).sum t ≤ 18 → (∀ i, i < 7 → 10 ≤ t i + d i + e i) → ∀ i j, i < 7 → j < 7 → 10 < t i + d i + e i → 10 < t j + d j + e j → i = j := by
+  intro d e t hd he ht h i j hi hj ai aj
+  by_contra ne
+  let f := fun k : ℕ => t k + d k + e k
+  have bound : ∑ k ∈ Finset.range 7, (10 + (if k = i then 1 else 0) + (if k = j then 1 else 0) : ℕ) ≤ ∑ k ∈ Finset.range 7, f k := by
+    apply Finset.sum_le_sum
+    intro k hk
+    have := h k (Finset.mem_range.mp hk)
+    dsimp [f]
+    split_ifs with a b b
+    · exact (ne (a.symm.trans b)).elim
+    · subst k; omega
+    · subst k; omega
+    · omega
+  simp [f,Finset.sum_add_distrib,hi,hj] at bound
+  exact (by omega : ¬ (72 : ℕ) ≤ (Finset.range 7).sum t + (Finset.range 7).sum d + (Finset.range 7).sum e) bound
