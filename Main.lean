@@ -1,76 +1,98 @@
 import Mathlib
 
-theorem OG.S71dca63f6191585676d9aa6021214352 : let D := Fin 3 × Fin 3;
-let Z := D → ℤ;
-let Mat := D → Z;
-let dot := fun (x y : Z) => ∑ i : D, x i * y i;
-let times := fun (a : ℤ) (x : Z) (i : D) => a * x i;
-let act := fun (Q : Mat) (x : Z) (i : D) => dot (Q i) x;
-let oneQ : Mat := fun i j => if i = j then 1 else 0;
-let tr := fun (Q : Mat) => ∑ i, Q i i;
-let adj := fun (Q : Mat) => ∀ x y : Z, dot (act Q x) y = dot x (act Q y);
-let scaled := fun (Q : Mat) (d : ℤ) => ∀ x : Z, act Q (act Q x) = times d (act Q x);
-let pivot := fun (Q : Mat) (r : Z) => dot r (act Q r);
-let raw := fun (Q : Mat) (r : Z) (i j : D) => pivot Q r * Q i j - act Q r i * act Q r j;
-let St := Mat × ℤ × ℕ;
-let start : St := (oneQ, 1, 0);
-let advance := fun (s : St) (r : Z) =>
-  if ∀ i : D, act s.1 r i = 0 then s
-  else (raw s.1 r, s.2.1 * pivot s.1 r, s.2.2 + 1);
-let build := fun (R : List Z) => R.foldl advance start;
-let kills := fun (R : List Z) (v : Z) => ∀ r ∈ R, dot v r = 0;
-let right := fun (s : St) (R : List Z) =>
-  0 < s.2.1 ∧ adj s.1 ∧ scaled s.1 s.2.1 ∧
-  (∀ x : Z, kills R (act s.1 x)) ∧ (∀ v : Z, kills R v → act s.1 v = times s.2.1 v);
-let balance := fun (s : St) => tr s.1 + (s.2.2 : ℤ) * s.2.1 = 9 * s.2.1;
-let box := fun (H : ℤ) (v : Z) => ∀ i, |v i| ≤ H;
-let bound := fun (b : ℤ) (Q : Mat) => ∀ i, box b (Q i);
-let grow := fun (H b : ℤ) => b + 162 * (H*b)^2;
-let cap := fun (H : ℤ) (n : ℕ) => (grow H)^[n] (1 : ℤ);
-let small := fun (H : ℤ) (R : List Z) => ∀ r ∈ R, box H r;
-let feasible := fun (R : List Z) (K : Finset Z) =>
-  ∃ v : Z, kills R v ∧ ∀ k ∈ K, dot v k ≠ 0;
-let survives := fun (R : List Z) (K : Finset Z) => ∀ k ∈ K, act (build R).1 k ≠ 0;
-let combine := fun (Q : Mat) (a : D → ℕ) (i : D) => ∑ j : D, (a j : ℤ) * Q j i;
-let basisAt := fun (j i : D) => if i = j then (1 : ℤ) else 0;
-let I := Fin 3;
-let V := I → ℤ;
-let M := I → I → ℤ;
-let L := Option I × Bool;
-let W := List L;
-let letters := (Finset.univ : Finset L).toList;
-let col := letters.filter fun e => e.1.isSome;
-let holes := letters.filter fun e => e.1.isNone;
-let blanks := fun (w : W) => (w.filter fun e => e.1.isNone).length;
-let pairs := letters.flatMap fun a => letters.map fun b => [a,b];
-let short := ((([[]] : List W)) ++ (letters.map fun a => [a]) ++ pairs).filter fun w => decide (blanks w ≤ 1);
-let triples := fun (P Q R : List L) => P.flatMap fun a => Q.flatMap fun b => R.map fun c => [a,b,c];
-let mid := triples col holes col;
-let ends := triples holes col col ++ triples col col holes;
-let both := short ++ mid ++ ends;
-let need := fun (w : W) => blanks w ≤ 1 ∧ w.length ≤ 3 ∧ (w.length ≤ 2 ∨ blanks w = 1);
-let good := fun (c : I) (w : W) => ∀ e ∈ w, e.2 = true ∨ e.1 = some c;
-let flag := fun (c : I) (w : W) => w.all (fun e => e.2 || (e.1 == some c));
-let run := fun (A : L → M) (x : V) (w : W) => w.foldl (fun t e i => ∑ j, A e i j * t j) x;
-let prod := fun (A B : L → M) (x y : V) (w : W) (p : D) => run A x w p.1 * run B y w.reverse p.2;
-let rejected := fun (z : W → Z) (c : I) (ws : List W) => (ws.filter (fun w => !(flag c w))).map z;
-let accepted := fun (z : W → Z) (c : I) (ws : List W) => ((ws.filter (flag c)).map z).toFinset;
-let test := fun (z : W → Z) (c : I) (ws : List W) => survives (rejected z c ws) (accepted z c ws);
-let predicts := fun (A B : L → M) (x y : V) (C : M) (c : I) (w : W) =>
-  ((∑ i : I, ∑ j : I, C i j * run A x w i * run B y w.reverse j) ≠ 0 ↔ good c w);
-
-∀ w : W, w ∈ short ↔ blanks w ≤ 1 ∧ w.length ≤ 2 := by
-  intro D Z Mat dot times act oneQ tr adj scaled pivot raw St start advance build kills right balance box bound grow cap small feasible survives combine basisAt I V M L W letters col holes blanks pairs short triples mid ends both need good flag run prod rejected accepted test predicts
-  intro w
-  have allmem (e : L) : e ∈ letters := by simp [letters]
-  simp only [short, List.mem_filter, decide_eq_true_eq]
-  rw [and_comm]
-  apply and_congr_right
-  intro _
-  simp only [List.mem_append, List.mem_singleton, pairs, List.mem_flatMap, List.mem_map, allmem, true_and]
-  rcases w with _ | ⟨a, _ | ⟨b, _ | ⟨d, t⟩⟩⟩ <;> simp 
+theorem OG.S76cd4dbe8464d70909b9b275a97cb074 : ∀ (F : Finset (Finset ℕ × Option ℕ)),
+let heads := fun p : List (Finset ℕ × Option ℕ) => (p.filterMap Prod.snd).toFinset
+let valid := fun t : List (Finset ℕ × Option ℕ) => ∀ (p : List (Finset ℕ × Option ℕ)) (c : (Finset ℕ × Option ℕ)) (q : List (Finset ℕ × Option ℕ)), t = p ++ c :: q → c ∈ F ∧ c.1 ⊆ heads p
+let model := fun (G : Finset (Finset ℕ × Option ℕ)) (Y : Finset ℕ) => ∀ c ∈ G, c.1 ⊆ Y → ∃ v ∈ Y, c.2 = some v
+let cert := fun t : List (Finset ℕ × Option ℕ) => valid t ∧ (t.map Prod.snd).Nodup ∧ ∃ (p : List (Finset ℕ × Option ℕ)) (d : (Finset ℕ × Option ℕ)), t = p ++ [d] ∧ d.2 = none
+let used := fun t : List (Finset ℕ × Option ℕ) => ∀ (p : List (Finset ℕ × Option ℕ)) (c : Finset ℕ × Option ℕ) (q : List (Finset ℕ × Option ℕ)), t = p ++ c :: q → ∀ v : ℕ, c.2 = some v → ∃ d ∈ q, v ∈ d.1
+let edge := fun (c d : (Finset ℕ × Option ℕ)) => c ∈ F ∧ d ∈ F ∧ ∃ v ∈ d.1, c.2 = some v
+let reach := Relation.ReflTransGen edge
+let burn := fun (e : (Finset ℕ × Option ℕ)) (p : List (Finset ℕ × Option ℕ)) => p.foldl (fun (s : Finset (Finset ℕ × Option ℕ)) c => if c = e ∨ ∃ b ∈ s, ∃ v ∈ c.1, b.2 = some v then insert c s else s) ∅
+let live := fun (e : (Finset ℕ × Option ℕ)) (p : List (Finset ℕ × Option ℕ)) => heads p \ ((burn e p).toList.filterMap Prod.snd).toFinset
+∀ (t : List (Finset ℕ × Option ℕ)), cert t → t.toFinset = F → ∀ e ∈ F, ∀ c ∈ F, c ≠ e → (c ∈ burn e t ↔ ¬ c.1 ⊆ live e t) := by
+  intro F heads valid model cert used edge reach burn live t ht hf e he c hc hne
+  let T := Finset ℕ × Option ℕ
+  let step := fun (s : Finset T) (d : T) =>
+    if d = e ∨ ∃ b ∈ s, ∃ v ∈ d.1, b.2 = some v then insert d s else s
+  have grow (q : List T) (s : Finset T) : s ⊆ q.foldl step s := by
+    induction q generalizing s with
+    | nil => exact Finset.Subset.refl _
+    | cons d q ih =>
+      apply Finset.Subset.trans _ (ih (step s d))
+      unfold step
+      split <;> simp
+  have src (p : List T) (b : T) (hb : b ∈ burn e p) :
+      b ∈ p ∧ (b = e ∨ ∃ a ∈ burn e p, ∃ v ∈ b.1, a.2 = some v) := by
+    induction p using List.reverseRecOn with
+    | nil => simp [burn] at hb
+    | append_singleton p d ih =>
+      have eq : burn e (p ++ [d]) = step (burn e p) d := by unfold burn; rw [List.foldl_append]; rfl
+      rw [eq] at hb ⊢
+      have sub : burn e p ⊆ step (burn e p) d := grow [d] (burn e p)
+      by_cases h : b ∈ burn e p
+      · obtain ⟨hp, hh⟩ := ih h
+        refine ⟨by simp [hp], ?_⟩
+        rcases hh with hh | ⟨a, ha, hv⟩
+        · exact Or.inl hh
+        · exact Or.inr ⟨a, sub ha, hv⟩
+      · unfold step at hb
+        split at hb
+        · rename_i cond
+          have hd := (Finset.mem_insert.mp hb).resolve_right h
+          subst d
+          refine ⟨by simp, ?_⟩
+          rcases cond with hh | ⟨a, ha, hv⟩
+          · exact Or.inl hh
+          · exact Or.inr ⟨a, sub ha, hv⟩
+        · contradiction
   constructor
-  · intro x h
-    cases h
-  · intro x y h
-    cases h
+  · intro h sub
+    obtain ⟨a, ha, v, hv, hav⟩ := ((src t c h).2.resolve_left hne)
+    apply (Finset.mem_sdiff.mp (sub hv)).2
+    exact List.mem_toFinset.mpr (List.mem_filterMap.mpr ⟨a, Finset.mem_toList.mpr ha, hav⟩)
+  · intro bad
+    obtain ⟨p,q,eq⟩ := List.append_of_mem (show c ∈ t by simpa [← hf] using hc)
+    have pre := (ht.1 p c q eq).2
+    by_contra hn
+    apply bad
+    intro v hv
+    have vp := pre hv
+    refine Finset.mem_sdiff.mpr ⟨?_, ?_⟩
+    · obtain ⟨d,hd,hdv⟩ := List.mem_filterMap.mp (List.mem_toFinset.mp vp)
+      exact List.mem_toFinset.mpr (List.mem_filterMap.mpr ⟨d, by rw [eq]; exact List.mem_append_left _ hd,hdv⟩)
+    · intro lost
+      obtain ⟨b,hb,hbv⟩ := List.mem_filterMap.mp (List.mem_toFinset.mp lost)
+      have nd := ht.2.1
+      rw [eq, List.map_append] at nd
+      have dis := (List.nodup_append.mp nd).2.2
+      have bp : b ∈ burn e p := by
+        have aux (q' : List T) (s : Finset T) (h : b ∈ q'.foldl step s) : b ∈ s ∨ b ∈ q' := by
+          induction q' generalizing s with
+          | nil => exact Or.inl h
+          | cons d l ih =>
+            rcases ih (step s d) h with h | h
+            · unfold step at h
+              split at h
+              · rcases Finset.mem_insert.mp h with heq | hs
+                · exact Or.inr (List.mem_cons.mpr (Or.inl heq))
+                · exact Or.inl hs
+              · exact Or.inl h
+            · exact Or.inr (List.mem_cons_of_mem _ h)
+        have hbt := Finset.mem_toList.mp hb
+        rw [eq] at hbt
+        unfold burn at hbt
+        rw [List.foldl_append] at hbt
+        refine (aux (c :: q) (burn e p) hbt).resolve_right ?_
+        intro hq
+        obtain ⟨d,hd,hdv⟩ := List.mem_filterMap.mp (List.mem_toFinset.mp vp)
+        exact dis (a := some v) (List.mem_map.mpr ⟨d, hd, hdv⟩) (some v) (List.mem_map.mpr ⟨b,hq,hbv⟩) rfl
+      apply hn
+      rw [eq]
+      unfold burn
+      rw [List.foldl_append, List.foldl_cons]
+      apply grow q (step (burn e p) c)
+      have cond : c = e ∨ ∃ a ∈ burn e p, ∃ w ∈ c.1, a.2 = some w := Or.inr ⟨b,bp,v,hv,hbv⟩
+      unfold step
+      rw [if_pos cond]
+      simp
