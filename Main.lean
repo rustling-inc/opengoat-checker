@@ -1,18 +1,9 @@
 import Mathlib
 
-theorem OG.S07649088de118d6fa47253767112d16f : ∀ d e t : ℕ → ℕ, (Finset.range 7).sum d ≤ 25 → (Finset.range 7).sum e ≤ 28 → (Finset.range 7).sum t ≤ 18 → (∀ i, i < 7 → 10 ≤ t i + d i + e i) → ∀ i j, i < 7 → j < 7 → 10 < t i + d i + e i → 10 < t j + d j + e j → i = j := by
-  intro d e t hd he ht h i j hi hj ai aj
-  by_contra ne
-  let f := fun k : ℕ => t k + d k + e k
-  have bound : ∑ k ∈ Finset.range 7, (10 + (if k = i then 1 else 0) + (if k = j then 1 else 0) : ℕ) ≤ ∑ k ∈ Finset.range 7, f k := by
-    apply Finset.sum_le_sum
-    intro k hk
-    have := h k (Finset.mem_range.mp hk)
-    dsimp [f]
-    split_ifs with a b b
-    · exact (ne (a.symm.trans b)).elim
-    · subst k; omega
-    · subst k; omega
-    · omega
-  simp [f,Finset.sum_add_distrib,hi,hj] at bound
-  exact (by omega : ¬ (72 : ℕ) ≤ (Finset.range 7).sum t + (Finset.range 7).sum d + (Finset.range 7).sum e) bound
+theorem OG.S47b0e018e0bbe956b892dcd84211fa10 : let S : Finset (ℕ × ℕ × ℕ) := {(5,4,3),(5,4,0),(5,2,3),(2,4,0),(2,2,6),(1,4,3),(1,1,6),(4,1,0),(4,2,2),(1,3,2),(3,2,3),(3,3,5),(5,6,0),(3,6,1),(4,0,5),(6,0,1),(6,1,4),(1,5,3),(0,5,4)}
+S.card = 19 ∧ ∀ i j : ℕ, i < 7 → j < 7 → (S.filter fun z => z.1 = i ∧ z.2.1 = j).card ≤ 2 ∧ (S.filter fun z => z.1 = i ∧ z.2.2 = j).card ≤ 2 ∧ (S.filter fun z => z.2.1 = i ∧ z.2.2 = j).card ≤ 2 := by
+  intro S
+  constructor
+  · decide +revert
+  intro i j hi hj
+  interval_cases i <;> interval_cases j <;> decide +revert
