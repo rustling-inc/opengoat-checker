@@ -1,17 +1,8 @@
 import Mathlib
 
-theorem OG.Sc39a9f829516f4e03d768caa3ed43d10 : let V := Fin 3 → ℤ; let M := V →ₗ[ℤ] V; ∀ (Y W z v L : V) (G J R : M) (F : V → V → Prop), Y 0 = 0 → Y 1 ≠ 0 → Y 2 = 0 → J Y 2 ≠ 0 → R Y 2 = 0 → W 0 ≠ 0 → W 2 = 0 → R ![1,1,1] 2 ≠ 0 → L 0 = 0 → L 2 ≠ 0 → J L 2 = 0 → G L 1 ≠ 0 → G L 0 * R W 0 = 0 → G L 2 * R W 2 = 0 → z 2 = 0 → v 2 ≠ 0 → F z v → (∀ u w, F u w → F (G u) (R w)) → (∀ u w, F u w → J u 2 = 0 ∧ u 0 ≠ 0 ∧ w 0 ≠ 0 ∧ u 2 * w 2 = 0) → (∀ (Y z : V) (J : M), Y 0 = 0 → Y 1 ≠ 0 → Y 2 = 0 → J Y 2 ≠ 0 → z 0 ≠ 0 → z 2 = 0 → J z 2 = 0 → ∀ u : V, u 2 = 0 → J u 2 = 0 → u 0 * z 1 = u 1 * z 0) → (∀ (Y W v : V) (R : M), Y 0 = 0 → Y 1 ≠ 0 → Y 2 = 0 → R Y 2 = 0 → W 0 ≠ 0 → W 2 = 0 → v 2 ≠ 0 → R v 2 = 0 → R v 0 ≠ 0 → R ![1,1,1] 2 ≠ 0 → R W 2 ≠ 0 ∧ R (R v) 2 ≠ 0) → (∀ (Y z L : V) (G J : M), Y 0 = 0 → Y 1 ≠ 0 → Y 2 = 0 → J Y 2 ≠ 0 → z 0 ≠ 0 → z 2 = 0 → L 0 = 0 → L 2 ≠ 0 → J z 2 = 0 → J L 2 = 0 → G z 2 ≠ 0 → J (G z) 2 = 0 → J (G (G z)) 2 = 0 → G L 2 = 0 → G L 1 ≠ 0 → (∀ u : V, u 2 = 0 → J u 2 = 0 → u 0 * z 1 = u 1 * z 0) → G L 0 ≠ 0 ∧ G L 0 * z 1 = G L 1 * z 0) → (G z 2 = 0 ∧ G z 0 * z 1 = G z 1 * z 0) ∨ (G z 2 ≠ 0 ∧ G (G z) 2 = 0 ∧ G (G z) 0 * z 1 = G (G z) 1 * z 0 ∧ G L 0 * z 1 = G L 1 * z 0 ∧ R W 0 = 0 ∧ R W 2 ≠ 0) := by
-  intro V M Y W z v L G J R F ya yb yc jy ry wa wc r l0 l2 jl gl h0 h2 zc vc f step inv a b c
-  obtain ⟨jz,za,_,_⟩ := inv _ _ f
-  have line := a Y z J ya yb yc jy za zc jz
-  have f1 := step _ _ f
-  obtain ⟨jg,_,ra,p⟩ := inv _ _ f1
-  by_cases gz : G z 2 = 0
-  · exact Or.inl ⟨gz,line _ gz jg⟩
-  have rv := (mul_eq_zero.mp p).resolve_left gz
-  obtain ⟨rw,rr⟩ := b Y W v R ya yb yc ry wa wc vc rv ra r
-  obtain ⟨jj,_,_,pp⟩ := inv _ _ (step _ _ f1)
-  have gg := (mul_eq_zero.mp pp).resolve_right rr
-  have g2 := (mul_eq_zero.mp h2).resolve_right rw
-  obtain ⟨nz,eq⟩ := c Y z L G J ya yb yc jy za zc l0 l2 jz jl gz jg jj g2 gl line
-  exact Or.inr ⟨gz,gg,line _ gg jj,eq,(mul_eq_zero.mp h0).resolve_left nz,rw⟩
+theorem OG.Sbc6879704301879c102aab39b2e2e28c : let X : Finset (ℕ × ℕ) := {(0,0),(0,1),(0,2),(0,3),(0,4),(1,0),(1,2),(1,5),(1,6),(2,1),(2,2),(2,6),(3,0),(3,4),(3,6),(4,2),(4,3),(4,5),(5,1),(5,3),(5,5),(5,6),(6,1),(6,4),(6,5)}; let Y : Finset (ℕ × ℕ) := {(0,0),(0,1),(0,2),(0,3),(1,0),(1,1),(1,4),(1,5),(2,2),(2,3),(2,4),(2,5),(3,0),(3,2),(3,4),(3,6),(4,1),(4,3),(4,4),(4,6),(5,1),(5,2),(5,5),(5,6),(6,0),(6,3),(6,5),(6,6)}; let Z : Finset (ℕ × ℕ) := {(0,0),(0,1),(0,2),(0,4),(1,0),(1,2),(1,3),(1,5),(2,1),(2,3),(2,4),(2,5),(3,1),(3,2),(3,3),(3,6),(4,0),(4,3),(4,4),(4,6),(5,0),(5,1),(5,5),(5,6),(6,2),(6,4),(6,5),(6,6)}; let S : Finset (ℕ × ℕ × ℕ) := {(4,4,5),(4,4,2),(4,0,5),(2,0,6),(2,4,1),(1,4,2),(1,1,6),(3,1,1),(3,3,5),(2,3,0),(4,6,0),(6,6,1),(6,3,4),(6,2,2),(5,2,0),(5,0,3),(3,5,3),(0,5,4)}; let a : ℕ → ℕ := fun i => if i = 0 then 20 else if i = 1 then 8 else if i = 2 then 6 else if i = 3 then 10 else if i = 4 then 2 else if i = 5 then 17 else if i = 6 then 14 else 21; let b : ℕ → ℕ := fun i => if i = 0 then 4 else if i = 1 then 9 else if i = 2 then 16 else if i = 3 then 11 else if i = 4 then 1 else if i = 5 then 19 else if i = 6 then 13 else 21; let c : ℕ → ℕ := fun i => if i = 0 then 12 else if i = 1 then 7 else if i = 2 then 3 else if i = 3 then 18 else if i = 4 then 15 else if i = 5 then 0 else if i = 6 then 5 else 21; let last : ℕ × ℕ × ℕ → ℕ := fun p => let d := if a p.1 ≤ b p.2.1 then b p.2.1 else a p.1; if d ≤ c p.2.2 then c p.2.2 else d; S.card = 18 ∧ (∀ i j k : ℕ, i < 7 → j < 7 → k < 7 → ((i,j,k) ∈ S ↔ (i,j) ∉ X ∧ (i,k) ∉ Y ∧ (j,k) ∉ Z)) ∧ ∀ p ∈ S, ∀ q ∈ S, last p = last q → p = q := by
+  intro X Y Z S a b c last
+  refine ⟨by decide +kernel +revert,?_,by decide +kernel +revert⟩
+  have check : ∀ i j k : Fin 7, ((i.val,j.val,k.val) ∈ S ↔ (i.val,j.val) ∉ X ∧ (i.val,k.val) ∉ Y ∧ (j.val,k.val) ∉ Z) := by decide +kernel +revert
+  intro i j k hi hj hk
+  exact check ⟨i,hi⟩ ⟨j,hj⟩ ⟨k,hk⟩
