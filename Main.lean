@@ -1,38 +1,48 @@
 import Mathlib
 
-theorem OG.S91f488f4363b54b9cd8b87102a612f8c : let V := Fin 3 → ℤ; let M := V →ₗ[ℤ] V; ∀ (X U Y z : V) (G J R N : M), X 2 = 0 → U 2 = 0 → X 0 * U 1 ≠ X 1 * U 0 → Y 0 = 0 → Y 2 = 0 → R Y 0 ≠ 0 → N Y 0 = 0 → N Y 2 = 0 → N Y 1 ≠ 0 → G (J X) 0 * R (N Y) 0 = 0 → z 2 = 0 → z 0 ≠ 0 → J z 2 = 0 → J z 0 ≠ 0 → J z 0 * z 1 = J z 1 * z 0 → G z 0 ≠ 0 → G (J X) 0 = 0 ∧ G (J U) 0 ≠ 0 := by
-  intro V M X U Y z G J R N a b ne d e f g h j p z2 z0 j2 j0 eq nz
-  have scale (u x : V) (hu : u 0 = 0) (hu' : u 2 = 0) (hx : x 0 = 0) (hx' : x 2 = 0) : x 1 • u = u 1 • x := by
-    ext i
-    change x 1 * u i = u 1 * x i
-    fin_cases i <;> simp [hu,hu',hx,hx',mul_comm] <;> ring
-  have expandV (x u z : V) (a : x 2 = 0) (b : u 2 = 0) (c : z 2 = 0) :
-      (x 0 * u 1 - x 1 * u 0) • z = (z 0 * u 1 - z 1 * u 0) • x + (x 0 * z 1 - x 1 * z 0) • u := by
-    ext i
-    change (x 0 * u 1 - x 1 * u 0) * z i = (z 0 * u 1 - z 1 * u 0) * x i + (x 0 * z 1 - x 1 * z 0) * u i
-    fin_cases i <;> simp [a,b,c] <;> ring
-  have sc : R (N Y 1 • Y) 0 = R (Y 1 • N Y) 0 := by rw [scale Y (N Y) d e g h]
-  rw [map_smul,map_smul] at sc
-  change N Y 1 * R Y 0 = Y 1 * R (N Y) 0 at sc
-  have rn : R (N Y) 0 ≠ 0 := by
-    intro he
-    rw [he,mul_zero] at sc
-    exact mul_ne_zero j f sc
-  have gx := (mul_eq_zero.mp p).resolve_right rn
-  refine ⟨gx,?_⟩
-  intro gu
-  have v := expandV X U z a b z2
-  have w := congrArg (fun t : V => G (J t) 0) v
-  simp only [map_add,map_smul] at w
-  change (X 0 * U 1 - X 1 * U 0) * G (J z) 0 = _ * G (J X) 0 + _ * G (J U) 0 at w
-  rw [gx,gu,mul_zero,mul_zero,add_zero] at w
-  have gz := (mul_eq_zero.mp w).resolve_left (sub_ne_zero.mpr ne)
-  have t : J z 0 • z = z 0 • J z := by
-    ext i
-    change J z 0 * z i = z 0 * J z i
-    fin_cases i <;> simp [j2,z2,eq] <;> ring
-  have l : G (J z 0 • z) 0 = G (z 0 • J z) 0 := by rw [t]
-  rw [map_smul,map_smul] at l
-  change J z 0 * G z 0 = z 0 * G (J z) 0 at l
-  rw [gz,mul_zero] at l
-  exact mul_ne_zero j0 nz l
+theorem OG.S5476a2ba485897fa18ed9b65302b55cf : let I := Fin 3
+let L := Option I × Bool
+let W := List L
+let J := Option I
+let red : J := some 0
+let skip := fun a : J => ((a,true) : L)
+let kept := fun (w : W) => w.filter fun e => !e.2
+let legal := fun (w : W) => (w.filter fun e => e.1.isNone).length ≤ 1
+let good := fun (i : I) (w : W) => ∀ e ∈ w, e.2 = true ∨ e.1 = some i
+let Str := I → W → ℤ
+let hit := fun (s : Str) (w : W) => ∀ i, s i w ≠ 0 ↔ good i w
+let caps := fun w : W => legal w ∧ (kept w).length ≤ 2
+let goal := fun w : W => legal w ∧ (w.length ≤ 3 ∨ (kept w).length ≤ 2)
+let phase := fun (u : W) => decide (u.length % 2 = 1)
+let Ratios := I → J → J → J → J → Bool → ℚ
+let nonzero := fun r : Ratios => ∀ i a b c d p, r i a b c d p ≠ 0
+let tri := fun (u v : W) (a b c : J) => u ++ [skip a,skip b,skip c] ++ v
+let block := fun (u v : W) (a b c d : J) => u ++ [skip a,skip b,skip c,skip d] ++ v
+let edge := fun (u v : W) (a d : J) => u ++ [skip a,skip d] ++ v
+let bridge := fun (u v : W) (a b c : J) => u ++ [skip a,skip b,skip red,skip red,skip c] ++ v
+let law := fun (s : Str) (r : Ratios) =>
+  ∀ (u v : W) (a b c d : J), caps (block u v a b c d) → ∀ i,
+    (s i (block u v a b c d) : ℚ) = r i a b c d (phase u) * (s i (edge u v a d) : ℚ)
+let agrees := fun (s : Str) (w z : W) => ∀ i, s i w = 0 ↔ s i z = 0
+let loose := fun (w : W) => (w.filter fun e => e.2 && decide (e.1 ≠ red)).length
+let cost := fun w : W => w.length + loose w
+let compact := fun w : W => ¬ ∃ u v a b c d, w = block u v a b c d
+let normal := fun w : W => compact w ∧ ∀ u v a b c, w = tri u v a b c → b = red
+let reduction := fun (s : Str) (w z : W) =>
+  legal z ∧ kept z = kept w ∧ z.length ≤ w.length ∧ phase z = phase w ∧ agrees s w z
+∀ w : W, goal w → ¬ caps w → normal w ∧ w.length = 3 ∧ kept w = w := by
+  intro I L W J red skip kept legal good Str hit caps goal phase Ratios nonzero tri block edge bridge law agrees loose cost compact normal reduction w hw hn
+  have hk : ¬ (kept w).length ≤ 2 := fun h => hn ⟨hw.1,h⟩
+  have hl := hw.2.resolve_right hk
+  have hle : (kept w).length ≤ w.length := List.length_filter_le _ _
+  have eq : kept w = w := by
+    apply List.Sublist.eq_of_length (List.filter_sublist)
+    change (kept w).length = w.length
+    omega
+  refine ⟨⟨?_,?_⟩,by omega,eq⟩
+  · rintro ⟨u,v,a,b,c,d,rfl⟩
+    simp [block,W,L] at hl
+    <;> omega
+  · rintro u v a b c rfl
+    have mem : skip b ∈ kept (tri u v a b c) := by rw [eq]; simp [tri,W,L]
+    simp [kept,skip,W,L] at mem
