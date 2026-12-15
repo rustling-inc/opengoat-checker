@@ -1,39 +1,119 @@
 import Mathlib
 
-theorem OG.Sa53ddf36a1803617cc30fec7c6cb974e : (let V := Fin 3 → ℤ; let M := V →ₗ[ℤ] V; ∀ (P X U L Q W Y : V) (G A H R K B : M), X 0 * U 1 ≠ X 1 * U 0 → H (G P) 0 ≠ 0 → B (R Q) 0 ≠ 0 → G P 0 * R Q 0 = 0 → W 2 = 0 → W 0 ≠ 0 → Y 0 = 0 → Y 2 = 0 → R Y = W → K Q = Y → K Y 2 ≠ 0 → R ![1,1,1] 2 ≠ 0 → X 2 = 0 → U 2 = 0 → U 0 ≠ 0 → G P 2 * R Q 2 = 0 → G (G P) 2 * R (R Q) 2 = 0 → G (G P) 0 * R (R Q) 0 = 0 → H U 0 * B (K Y) 0 = 0 → U 1 ≠ 0 → G (G U) 1 ≠ 0 → U 0 * K Y 0 = 0 → G U 0 * R (K Y) 0 = 0 → G (G U) 0 * R (R (K Y)) 0 = 0 → G U 2 * R (K Y) 2 = 0 → G (G U) 2 * R (R (K Y)) 2 = 0 → A L 1 ≠ 0 → A L 0 * K W 0 = 0 → A L 2 * K W 2 = 0 → G (A L) 2 * R (K W) 2 = 0 → Y 1 ≠ 0 → R W 2 = 0 → B Q 0 ≠ 0 → H L 0 * B W 0 = 0 → L 0 * W 0 = 0 → G (A L) 0 * R (K W) 0 = 0 → A (A L) 2 * K (K W) 2 = 0 → G (A (A L)) 2 * R (K (K W)) 2 = 0 → H X 0 * B Y 0 = 0 → H (A L) 0 * B (K W) 0 = 0 → A P = X → A X = U → G X = L → L 2 ≠ 0 → H P 0 ≠ 0 → G L 0 * R W 0 = 0 → G (A (G P)) 2 * R (K (R Q)) 2 = 0 → G U 1 ≠ 0 → K (K Y) 1 ≠ 0 → G (A U) 2 * R (K (K Y)) 2 = 0 → G (A (A U)) 2 * R (K (K (K Y))) 2 = 0 → H (G (A U)) 0 * B (R (K (K Y))) 0 = 0 → G (G L) 0 * R (R W) 0 = 0 → False) → let V := Fin 3 → ℤ; let M := V →ₗ[ℤ] V; ∀ (P X U L Q W Y : V) (G A H R K B : M) (D E : V → V → Prop), D (G P) (R Q) → E (A P) (K Q) → (∀ x y, D x y → D (G x) (R y)) → (∀ x y, D x y → E (A x) (K y)) → (∀ x y, E x y → E (G x) (R y)) → (∀ x y, E x y → E (A x) (K y)) → (∀ x y, D x y → x 0 * y 0 = 0 ∧ x 2 * y 2 = 0 ∧ H x 0 ≠ 0 ∧ B y 0 ≠ 0) → (∀ x y, E x y → x 0 * y 0 = 0 ∧ x 2 * y 2 = 0 ∧ x 1 ≠ 0 ∧ y 1 ≠ 0 ∧ H x 0 * B y 0 = 0) → X 0 * U 1 ≠ X 1 * U 0 → W 2 = 0 → W 0 ≠ 0 → Y 0 = 0 → Y 2 = 0 → R Y = W → K Q = Y → K Y 2 ≠ 0 → R ![1,1,1] 2 ≠ 0 → X 2 = 0 → U 2 = 0 → U 0 ≠ 0 → R W 2 = 0 → B Q 0 ≠ 0 → A P = X → A X = U → G X = L → L 2 ≠ 0 → H P 0 ≠ 0 → False := by
-  intro h V M P X U L Q W Y G A H R K B D E dp ep dg da eg ea dd ee hdet w2 w0 y0 y2 ry kq ky rr x2 u2 u0 rw2 bq ap ax gx l2 hp
-  have ex : E X Y := by rwa [ap,kq] at ep
-  have eu : E U (K Y) := by rw [← ax]; exact ea _ _ ex
-  have egu := eg _ _ eu
-  have eggu := eg _ _ egu
-  have el : E L W := by rw [← gx,← ry]; exact eg _ _ ex
-  have eal := ea _ _ el
-  have egal := eg _ _ eal
-  have eaal := ea _ _ eal
-  have egaal := eg _ _ eaal
-  have eau := ea _ _ eu
-  have egau := eg _ _ eau
-  have eaau := ea _ _ eau
-  have egaau := eg _ _ eaau
-  have egl := eg _ _ el
-  have eggl := eg _ _ egl
-  have egagp := eg _ _ (da _ _ dp)
-  obtain ⟨da1,da2,da3,da4⟩ := dd _ _ dp
-  obtain ⟨db1,db2,db3,db4⟩ := dd _ _ (dg _ _ dp)
-  obtain ⟨u0a,u0b,u0c,u0d,u0e⟩ := ee _ _ ex
-  obtain ⟨u1a,u1b,u1c,u1d,u1e⟩ := ee _ _ eu
-  obtain ⟨u2a,u2b,u2c,u2d,u2e⟩ := ee _ _ egu
-  obtain ⟨u3a,u3b,u3c,u3d,u3e⟩ := ee _ _ eggu
-  obtain ⟨u4a,u4b,u4c,u4d,u4e⟩ := ee _ _ el
-  obtain ⟨u5a,u5b,u5c,u5d,u5e⟩ := ee _ _ eal
-  obtain ⟨u6a,u6b,u6c,u6d,u6e⟩ := ee _ _ egal
-  obtain ⟨u7a,u7b,u7c,u7d,u7e⟩ := ee _ _ eaal
-  obtain ⟨u8a,u8b,u8c,u8d,u8e⟩ := ee _ _ egaal
-  obtain ⟨u9a,u9b,u9c,u9d,u9e⟩ := ee _ _ eau
-  obtain ⟨u10a,u10b,u10c,u10d,u10e⟩ := ee _ _ egau
-  obtain ⟨u11a,u11b,u11c,u11d,u11e⟩ := ee _ _ eaau
-  obtain ⟨u12a,u12b,u12c,u12d,u12e⟩ := ee _ _ egaau
-  obtain ⟨u13a,u13b,u13c,u13d,u13e⟩ := ee _ _ egl
-  obtain ⟨u14a,u14b,u14c,u14d,u14e⟩ := ee _ _ eggl
-  obtain ⟨u15a,u15b,u15c,u15d,u15e⟩ := ee _ _ egagp
-  apply h P X U L Q W Y G A H R K B <;> assumption
+theorem OG.S3b92eb2c75005b4b5724cd6e3eb2db6c : ∀ (F : Finset (Finset ℕ × Option ℕ)),
+  let A := fun X : Finset ℕ => F.filter (fun c => c.1 ⊆ X)
+  let H := fun S : Finset (Finset ℕ × Option ℕ) => (S.toList.filterMap Prod.snd).toFinset
+  let W := fun n : ℕ => ((fun S => A (H S))^[n]) ∅
+  let Y := fun n : ℕ => (W n).image Prod.snd
+  let U := fun (S : Finset (Finset ℕ × Option ℕ)) (r : Option ℕ → ℕ) =>
+    S ⊆ F ∧ ∀ c ∈ S, 0 < r c.2 ∧ ∀ v ∈ c.1, some v ∈ S.image Prod.snd ∧ r (some v) < r c.2
+  let L := fun p : Option ℕ → ℕ => ∀ c ∈ F, p c.2 ≤ 1 ∨ ∃ v ∈ c.1, p c.2 ≤ p (some v) + 1
+  ∀ n : ℕ, (none ∈ Y (n+1) ∧ none ∉ Y n) ↔ ∃ S r, U S r ∧ L r ∧ none ∈ S.image Prod.snd ∧ r none = n+1 ∧ Set.InjOn Prod.snd (↑S : Set (Finset ℕ × Option ℕ)) := by
+  classical
+  intro F A H W Y U L n
+  let T := Finset ℕ × Option ℕ
+  have step (i : ℕ) : W (i+1) = A (H (W i)) := Function.iterate_succ_apply' _ _ _
+  have mem (i : ℕ) (v : ℕ) : v ∈ H (W i) ↔ some v ∈ Y i := by
+    simp [H,Y,List.mem_filterMap,Finset.mem_image]
+  have mono : Monotone W := by
+    apply monotone_nat_of_le_succ
+    intro i
+    induction i with
+    | zero => simp [W]
+    | succ i ih =>
+      rw [step (i+1),step i]
+      intro c hc
+      obtain ⟨cf,sub⟩ := Finset.mem_filter.mp hc
+      refine Finset.mem_filter.mpr ⟨cf,?_⟩
+      intro v hv
+      rw [← step i,mem]
+      exact Finset.image_mono _ ih ((mem i v).mp (sub hv))
+  have my : Monotone Y := fun _ _ h => Finset.image_mono _ (mono h)
+  have empty : Y 0 = ∅ := by simp [Y,W]
+  constructor
+  · rintro ⟨hn,hnot⟩
+    have ex (y : Option ℕ) : ∃ i : ℕ, y ∈ Y i ∨ i = n+1 := ⟨_,Or.inr rfl⟩
+    let r := fun y => Nat.find (ex y)
+    have cap (y) : r y ≤ n+1 := Nat.find_min' (ex y) (Or.inr rfl)
+    have spec (y) : y ∈ Y (r y) ∨ r y = n+1 := Nat.find_spec (ex y)
+    have pos (y) : 0 < r y := by
+      by_contra! h
+      have hh := spec y
+      rw [show r y = 0 by omega,empty] at hh
+      simp at hh
+    have minr (y i) (h : y ∈ Y i) : r y ≤ i := Nat.find_min' (ex y) (Or.inl h)
+    have reached (y i) (h : y ∈ Y i) (hi : i ≤ n+1) : y ∈ Y (r y) := by
+      rcases spec y with h'|h'
+      · exact h'
+      · rw [h']; exact my hi h
+    have low : L r := by
+      intro c cf
+      by_contra! h
+      obtain ⟨gt,all⟩ := h
+      let i := r c.2 - 2
+      have sub : c.1 ⊆ H (W i) := by
+        intro v hv
+        have hv' := all v hv
+        rw [mem]
+        apply my (show r (some v) ≤ i by unfold i;omega)
+        exact (spec _).resolve_right (by have := cap c.2;omega)
+      have hh := minr c.2 (i+1) (Finset.mem_image.mpr ⟨c,by rw [step];exact Finset.mem_filter.mpr ⟨cf,sub⟩,rfl⟩)
+      unfold i at hh
+      omega
+    have producer (y : ↥(Y (n+1))) : ∃ c : T, c ∈ W (r y.val) ∧ c.2 = y.val :=
+      Finset.mem_image.mp (reached y.val _ y.property le_rfl)
+    choose f hf using producer
+    let S := Finset.univ.image f
+    have has (y) (h : y ∈ Y (n+1)) : y ∈ S.image Prod.snd :=
+      Finset.mem_image.mpr ⟨_,Finset.mem_image.mpr ⟨⟨y,h⟩,Finset.mem_univ _,rfl⟩,(hf ⟨y,h⟩).2⟩
+    have facts (c : T) (hc : c ∈ S) : c ∈ F ∧ c.1 ⊆ H (W (r c.2 - 1)) := by
+      obtain ⟨y,_,rfl⟩ := Finset.mem_image.mp hc
+      have h := (hf y).1
+      rw [(hf y).2]
+      rw [show r y.val = r y.val - 1 + 1 by have := pos y.val; omega,step] at h
+      exact Finset.mem_filter.mp h
+    refine ⟨S,r,⟨fun c hc => (facts c hc).1,?_⟩,low,has _ hn,?_,?_⟩
+    · intro c hc
+      refine ⟨pos _,?_⟩
+      intro v hv
+      have h := (mem _ _).mp ((facts c hc).2 hv)
+      exact ⟨has _ (my (by have := cap c.2;omega) h),lt_of_le_of_lt (minr _ _ h) (by have := pos c.2;omega)⟩
+    · exact (spec none).elim (fun h => by
+        have := cap none
+        by_contra hh
+        exact hnot (my (by omega) h)) id
+    · intro a ha b hb eq
+      obtain ⟨u,_,rfl⟩ := Finset.mem_image.mp ha
+      obtain ⟨v,_,rfl⟩ := Finset.mem_image.mp hb
+      exact congrArg f (Subtype.ext (((hf u).2.symm.trans eq).trans (hf v).2))
+  · rintro ⟨S,r,⟨sub,hr⟩,low,hno,rn,_⟩
+    have up (i : ℕ) : ∀ y ∈ S.image Prod.snd, r y ≤ i → y ∈ Y i := by
+      induction i with
+      | zero =>
+        intro y h hy
+        obtain ⟨c,hc,rfl⟩ := Finset.mem_image.mp h
+        exact False.elim ((not_lt_of_ge hy) (hr c hc).1)
+      | succ i ih =>
+        intro y h hy
+        obtain ⟨c,hc,rfl⟩ := Finset.mem_image.mp h
+        refine Finset.mem_image.mpr ⟨c,?_,rfl⟩
+        rw [step]
+        refine Finset.mem_filter.mpr ⟨sub hc,?_⟩
+        intro v hv
+        obtain ⟨h1,h2⟩ := (hr c hc).2 v hv
+        exact (mem _ _).mpr (ih _ h1 (by omega))
+    refine ⟨up _ _ hno rn.le,?_⟩
+    have lb (i : ℕ) : ∀ y ∈ Y i, r y ≤ i := by
+      induction i with
+      | zero => simp [empty]
+      | succ i ih =>
+        intro y hy
+        obtain ⟨c,hc,rfl⟩ := Finset.mem_image.mp hy
+        rw [step] at hc
+        obtain ⟨cf,hs⟩ := Finset.mem_filter.mp hc
+        rcases low c cf with h|⟨v,hv,h⟩
+        · omega
+        · exact h.trans (Nat.add_le_add_right (ih _ ((mem _ _).mp (hs hv))) 1)
+    intro h
+    have := lb n none h
+    omega
