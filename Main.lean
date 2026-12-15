@@ -1,105 +1,77 @@
 import Mathlib
+import PEqualNP.Defs.UniformTemplate
 
-theorem OG.S7287e12b7339be8357a83695448c24c7 : let J := Option (Fin 3)
-let W := List J
-let red : J := some 0
-let ok := fun w : W => (w.filter fun x => x.isNone).length ≤ 1
-let ph := fun w : W => decide (w.length % 2 = 1)
-let pre := fun p : Bool => if p then [red] else ([] : W)
-let T := Bool → J → J → J → J → ℚ
-let G := Bool → J → J → ℚ
-let live := fun f : T => ∀ p a b c d, ok [a,b,c,d] → f p a b c d ≠ 0
-let short := fun s : W → ℚ => ∀ w : W, ok w → w.length ≤ 3 → s w ≠ 0
-let law := fun (s : W → ℚ) (f : T) =>
-  ∀ (u v : W) (a b c d : J), u.length ≤ 3 → v.length ≤ 3 → ok (u ++ [a,b,c,d] ++ v) →
-    s (u ++ [a,b,c,d] ++ v) = f (ph u) a b c d * s (u ++ [a,d] ++ v)
-let front := fun (f : T) (p : Bool) (a b c d e h : J) => f p a b c d * f p a d e h
-let middle := fun (f : T) (p : Bool) (a b c d e h : J) => f (!p) b c d e * f p a b e h
-let back := fun (f : T) (p : Bool) (a b c d e h : J) => f p c d e h * f p a b c h
-let diamond := fun f : T => ∀ (p : Bool) (a b c d e h : J), ok [a,b,c,d,e,h] →
-  front f p a b c d e h = middle f p a b c d e h ∧
-  front f p a b c d e h = back f p a b c d e h
-let pad := fun f : T => ∀ (p : Bool) (a b c d : J), ok [a,b,c,d] →
-  front f p a b c d red red = middle f p a b c d red red ∧
-  front f p a b c d red red = back f p a b c d red red
-let pair := fun (f : T) (p : Bool) (a b : J) => f p a b red red
-let tau := fun f : T => pair f false red red
-let canon := fun (f : T) (p : Bool) (a b : J) =>
-  if p then pair f p a b else pair f p a b / tau f
-let unitG := fun g : G => ∀ p a b, ok [a,b] → g p a b ≠ 0
-let factors := fun (f : T) (g : G) => unitG g ∧
-  ∀ (p : Bool) (a b c d : J), ok [a,b,c,d] →
-    f p a b c d * g p a d = g p a b * g (!p) b c * g p c d
-∀ (s : W → ℚ) (f : T), short s → live f → law s f →
-  ∃ g : G, factors f g ∧ (∀ a, g false a red = 1 ∧ g true a red = tau f) ∧
-  ∀ h : G, factors f h → (∀ a, h false a red = 1 ∧ h true a red = tau f) →
-    ∀ p a b, ok [a,b] → h p a b = g p a b := by
-  intro J W red ok ph pre T G live short law front middle back diamond pad pair tau canon unitG factors s f hs hf hl
-  have hp : pad f := by
-    intro p a b c d h
-    let u := pre p
-    have len : u.length ≤ 1 := by cases p <;> decide
-    have phase : ph u = p := by cases p <;> simp [ph,u,pre,W]
-    have ph1 : ph (u ++ [a]) = !p := by cases p <;> simp [ph,u,pre,W]
-    have ph2 : ph (u ++ [a,b]) = p := by cases p <;> simp [ph,u,pre,W]
-    have full : ok (u ++ [a,b,c,d,red,red]) := by
-      cases p <;> simpa [u,pre,ok,red,List.filter_cons] using h
-    have sub (w : W) (hw : w.Sublist ([a,b,c,d,red,red] : W)) : ok (u ++ w) :=
-      ((hw.append_left u).filter (fun x => x.isNone)).length_le.trans full
-    have base := sub [a,red] (by repeat' first | apply List.Sublist.cons_cons | apply List.Sublist.cons | exact List.Sublist.slnil)
-    have nz := hs _ base (by simp [W];omega)
-    have l := hl u [red,red] a b c d (by omega) (by decide) (by simpa [W,List.append_assoc] using full)
-    have m := hl (u ++ [a]) [red] b c d red (by simp [W];omega) (by decide) (by simpa [W,List.append_assoc] using full)
-    have r := hl (u ++ [a,b]) [] c d red red (by simp [W];omega) (by decide) (by simpa [W,List.append_assoc] using full)
-    have ll := hl u [] a d red red (by omega) (by decide) (by rw [List.append_nil]; exact sub _ (by repeat' first | apply List.Sublist.cons_cons | apply List.Sublist.cons | exact List.Sublist.slnil))
-    have mm := hl u [] a b red red (by omega) (by decide) (by rw [List.append_nil]; exact sub _ (by repeat' first | apply List.Sublist.cons_cons | apply List.Sublist.cons | exact List.Sublist.slnil))
-    have rr := hl u [] a b c red (by omega) (by decide) (by rw [List.append_nil]; exact sub _ (by repeat' first | apply List.Sublist.cons_cons | apply List.Sublist.cons | exact List.Sublist.slnil))
-    rw [ph1] at m
-    rw [ph2] at r
-    simp [W,phase,List.append_assoc,List.append_nil,List.cons_append,List.nil_append] at l m r ll mm rr
-    rw [ll,← mul_assoc] at l
-    rw [mm,← mul_assoc] at m
-    rw [rr,← mul_assoc] at r
-    exact ⟨mul_right_cancel₀ nz (l.symm.trans m), mul_right_cancel₀ nz (l.symm.trans r)⟩
-  have good (p : Bool) (a b : J) (h : ok [a,b]) : pair f p a b ≠ 0 :=
-    hf p a b red red (by simpa [ok,red,List.filter_cons] using h)
-  have hr (a : J) : ok [a,red] := by cases a <;> simp [ok,red]
-  have tn : tau f ≠ 0 := good false red red (hr red)
-  have ar (p : Bool) (a : J) : pair f p a red = pair f (!p) red red := by
-    have e := (hp p a red red red (by cases a <;> simp [ok,red])).1
-    exact mul_right_cancel₀ (good p a red (hr a)) e
-  have norm (p : Bool) (a : J) : pair f p a red = tau f := by
-    rw [ar]
-    cases p
-    · exact ar true red
-    · rfl
-  have fac : factors f (canon f) := by
-    constructor
-    · intro p a b h
-      cases p
-      · exact div_ne_zero (good false a b h) tn
-      · exact good true a b h
-    intro p a b c d h
-    have h' : ok [a,b,c,red] := by
-      unfold ok at *
-      simp only [List.filter_cons,List.filter_nil,red,Option.isNone_some, Bool.false_eq_true,ite_false] at h ⊢
-      split_ifs at * <;> simp_all only [List.length_cons,List.length_nil] <;> omega
-    have x : f p a b c d * pair f p a d = pair f p c d * f p a b c red := (hp p a b c d h).2
-    have y : f p a b c red * pair f p a red = pair f (!p) b c * pair f p a b := (hp p a b c red h').1
-    rw [norm] at y
-    have eq : f p a b c d * pair f p a d * tau f = pair f p a b * pair f (!p) b c * pair f p c d := by
-      rw [x,mul_assoc,y]; ring
-    cases p <;> simp only [canon,Bool.not_false,Bool.not_true,Bool.false_eq_true,ite_false,ite_true] at eq ⊢ <;> field_simp <;> nlinarith only [eq]
-  refine ⟨canon f,fac,?_,?_⟩
-  · intro a
-    exact ⟨by change pair f false a red / tau f = 1; rw [norm,div_self tn], norm true a⟩
-  intro g hg hn p a b h
-  have t := hg.2 p a b red red (by simpa [ok,red,List.filter_cons] using h)
-  change pair f p a b * g p a red = _ at t
-  cases p
-  · change g false a b = pair f false a b / tau f
-    rw [eq_div_iff tn]
-    simpa [(hn a).1,(hn b).2,(hn red).1] using t.symm
-  · change g true a b = pair f true a b
-    apply mul_right_cancel₀ tn
-    simpa [(hn a).2,(hn b).1,(hn red).2] using t.symm
+theorem OG.S216b53de1618eefae04d16789ae32f46 : open PEqualNP.UniformTemplate in
+let B := ℕ → List Rule
+let Pred := ℕ → ℕ → ℕ → Prop
+let slot := fun (r a : ℕ) => 1 ≤ a ∧ a ≤ r
+let shape := fun (r : ℕ) (g : B) (k : ℕ) =>
+  0 < k ∧ (∀ j : ℕ, (g j).length = k) ∧ ∀ j d : ℕ, wfAux r d true j (g j) = true
+let reads := fun (r : ℕ) (g : B) (k : ℕ) (P : Pred) =>
+  ∀ (n m : ℕ) (T R : List Rule) (prv : List ℕ), 1 ≤ n →
+  let j := T.length
+  let Z := round n r m (T ++ g j ++ R) prv
+  ∀ t < n^r, Nat.testBit (getRel Z (j+k)) t = true ↔ P n m t
+let cert := fun (r : ℕ) (g : B) (k : ℕ) (P : Pred) => shape r g k ∧ reads r g k P
+let negB := fun (g : B) (j : ℕ) => g j ++ [Rule.not (j+(g j).length)]
+let exB := fun (a : ℕ) (g : B) (j : ℕ) => g j ++ [Rule.ex a (j+(g j).length)]
+let joinB := fun (op : ℕ → ℕ → Rule) (g h : B) (j : ℕ) =>
+  let i := j + (g j).length
+  g j ++ h i ++ [op i (i+(h i).length)]
+let andB := joinB Rule.and
+let orB := joinB Rule.or
+let ltB := fun (x y j : ℕ) => [Rule.lt x y]
+let allB := fun (x : ℕ) (gs : List B) => gs.foldr andB (fun _ => [Rule.eq x x])
+let anyB := fun (x : ℕ) (gs : List B) => gs.foldr orB (ltB x x)
+let below := fun (x y : ℕ) => negB (ltB y x)
+let inB := fun (a b x : ℕ) => negB (orB (ltB x a) (ltB b x))
+let sameB := fun (a b x y w j : ℕ) =>
+  [Rule.lt w a, Rule.lt b w, Rule.or (j+1) (j+2),
+   Rule.E x w, Rule.E y w, Rule.not (j+4), Rule.not (j+5),
+   Rule.and (j+4) (j+7), Rule.and (j+6) (j+5), Rule.or (j+8) (j+9),
+   Rule.and (j+3) (j+10), Rule.ex w (j+11), Rule.not (j+12)]
+let twins := fun (n m l h i j : ℕ) =>
+  ∀ v < n, (v < l ∨ h < v) → adj m i v = adj m j v
+let safe := fun (r a b x y w : ℕ) =>
+  slot r a ∧ slot r b ∧ slot r x ∧ slot r y ∧ slot r w ∧
+  w ≠ a ∧ w ≠ b ∧ w ≠ x ∧ w ≠ y
+let ready := fun (r a b z w : ℕ) (xs : List ℕ) =>
+  slot r a ∧ slot r b ∧ slot r z ∧ slot r w ∧
+  z ≠ a ∧ z ≠ b ∧ w ≠ a ∧ w ≠ b ∧ w ≠ z ∧
+  ∀ x ∈ xs, slot r x ∧ z ≠ x ∧ w ≠ x
+let covers := fun (a b : ℕ) (xs : List ℕ) (n m t v : ℕ) =>
+  ∃ x ∈ xs, dig n t x ≤ v ∧ twins n m (dig n t a) (dig n t b) (dig n t x) v
+let total := fun (a b : ℕ) (xs : List ℕ) (n m t : ℕ) =>
+  ∀ v < n, dig n t a ≤ v → v ≤ dig n t b → covers a b xs n m t v
+let sampleB := fun (a b z w x : ℕ) => andB (below x z) (sameB a b x z w)
+let coverB := fun (a b z w : ℕ) (xs : List ℕ) =>
+  anyB a (xs.map (sampleB a b z w))
+let missB := fun (a b z w : ℕ) (xs : List ℕ) =>
+  andB (inB a b z) (negB (coverB a b z w xs))
+let totalB := fun (a b z w : ℕ) (xs : List ℕ) => negB (exB z (missB a b z w xs))
+let inList := fun (a b : ℕ) (xs : List ℕ) (n m t : ℕ) =>
+  ∀ x ∈ xs, dig n t a ≤ dig n t x ∧ dig n t x ≤ dig n t b
+let memberB := fun (a b : ℕ) (xs : List ℕ) => allB a (xs.map (inB a b))
+let pairs := fun xs : List ℕ =>
+  (xs.foldr (fun (x : ℕ) (s : List ℕ × List (ℕ × ℕ)) =>
+    (x :: s.1, s.1.map (fun y => (x,y)) ++ s.2)) ([],[])).2
+let apart := fun (a b n m t : ℕ) (x y : ℕ) =>
+  dig n t x < dig n t y ∧ ¬ twins n m (dig n t a) (dig n t b) (dig n t x) (dig n t y)
+let cmpB := fun (a b w : ℕ) (e : ℕ × ℕ) =>
+  andB (ltB e.1 e.2) (negB (sameB a b e.1 e.2 w))
+let sepB := fun (a b w : ℕ) (xs : List ℕ) => allB a ((pairs xs).map (cmpB a b w))
+let goal := fun (a b : ℕ) (xs : List ℕ) (n m t : ℕ) =>
+  inList a b xs n m t ∧ xs.Pairwise (apart a b n m t) ∧ total a b xs n m t
+let checkB := fun (a b z w : ℕ) (xs : List ℕ) =>
+  andB (memberB a b xs) (andB (sepB a b w xs) (totalB a b z w xs))
+let price := fun k : ℕ => 13 + 22*k + 17*(k*(k-1)/2)
+∀ r a b z w xs, ready r a b z w xs →
+  (∀ x ∈ xs, safe r a b x z w) ∧
+  (∀ x ∈ xs, ∀ y ∈ xs, safe r a b x y w) := by
+  intro B Pred slot shape reads cert negB exB joinB andB orB ltB allB anyB below inB sameB twins safe ready covers total sampleB coverB missB totalB inList memberB pairs apart cmpB sepB goal checkB price r a b z w xs h
+  obtain ⟨ha,hb,hz,hw,_,_,wa,wb,wz,allx⟩ := h
+  constructor
+  · intro x hx
+    exact ⟨ha,hb,(allx x hx).1,hz,hw,wa,wb,(allx x hx).2.2,wz⟩
+  · intro x hx y hy
+    exact ⟨ha,hb,(allx x hx).1,(allx y hy).1,hw,wa,wb,(allx x hx).2.2,(allx y hy).2.2⟩
