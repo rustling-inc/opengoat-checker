@@ -1,70 +1,41 @@
 import Mathlib
 
-theorem OG.S9fd915ed2d6ab17e1c9ed6ae74427160 : let C := Fin 4
-let V := Fin 5 → ℤ
-let e : V := fun i ↦ if i = 0 then 1 else 0
-let f : C → C := ![0,1,0,0]
-let g : C → C := ![0,0,2,3]
-let h : C → C := ![0,0,2,0]
-let j : C → C := ![0,1,0,3]
-let dot := fun (p x : V) ↦ ∑ i : Fin 5, p i * x i
-let scan := fun (a b : C → C) (v : C → V) (w : List C) ↦
-  w.foldl (fun x l i ↦ x i - (if i = Fin.succ (b l) then dot (v (a l)) x else 0)) e
-∀ (u v : C → V) (B : Fin 5 → V) (P Q R S : Fin 3 → V),
-  (∀ w : List C, w.count 0 ≤ 1 → w.length ≤ 3 → ∀ t : Fin 3,
-    let x := scan f g u w
-    let y := scan h j v w.reverse
-    let common := ∑ i : Fin 5, x i * dot (B i) y
-    (common + dot (P t) x * dot (Q t) y + dot (R t) x * dot (S t) y ≠ 0 ↔ ∀ l ∈ w, l = t.succ)) →
-  let M := fun (w : List C) (i k : Fin 5) ↦ scan f g u w i * scan h j v w.reverse k
-  ∀ t : Fin 3, ∀ a b : ℤ, ¬ ∀ i j, M [t.succ,t.succ,t.succ] i j = a * M [0,t.succ,t.succ] i j + b * M [t.succ,t.succ,0] i j := by
-  intro C V e f g h j dot scan u v B P Q R S pass M t a b eq
-  let X := [t.succ,t.succ,t.succ]
-  let Y := [(0:C),t.succ,t.succ]
-  let Z := [t.succ,t.succ,(0:C)]
-  let F := fun (D : Fin 5 → V) (w : List C) => ∑ i, ∑ k, D i k * M w i k
-  have lin (D) : F D X = a * F D Y + b * F D Z := by
-    unfold F
-    simp only [Finset.mul_sum,← Finset.sum_add_distrib]
-    apply Finset.sum_congr rfl
-    intro i _
-    apply Finset.sum_congr rfl
-    intro k _
-    unfold X Y Z
-    rw [eq]
-    ring
-  let mul := fun (p q : V) i k => p i * q k
-  let val := fun w => F B w + F (mul (P t) (Q t)) w + F (mul (R t) (S t)) w
-  have pure (p q : V) (w) : F (mul p q) w = dot p (scan f g u w) * dot q (scan h j v w.reverse) := by
-    unfold F dot
-    rw [Finset.sum_mul]
-    apply Finset.sum_congr rfl
-    intro i _
-    rw [Finset.mul_sum]
-    apply Finset.sum_congr rfl
-    intro k _
-    unfold mul M
-    ring
-  have test (w : List C) (cnt : w.count 0 ≤ 1) (len : w.length ≤ 3) : val w ≠ 0 ↔ ∀ l ∈ w, l = t.succ := by
-    have common : F B w = ∑ i, scan f g u w i * dot (B i) (scan h j v w.reverse) := by
-      unfold F dot
-      apply Finset.sum_congr rfl
-      intro i _
-      rw [Finset.mul_sum]
-      apply Finset.sum_congr rfl
-      intro k _
-      unfold M
-      ring
-    unfold val
-    rw [common,pure,pure]
-    exact pass w cnt len t
-  have ne : (0:C) ≠ t.succ := (Fin.succ_ne_zero t).symm
-  have tx : val X ≠ 0 := (test X (by simp [X,Y,Z,C,List.count_cons,Fin.succ_ne_zero,ne]) le_rfl).mpr (by simp [X])
-  have ty : val Y = 0 := not_ne_iff.mp fun hn => ne ((test Y (by simp [X,Y,Z,C,List.count_cons,Fin.succ_ne_zero,ne]) le_rfl).mp hn _ (by simp [Y]))
-  have tz : val Z = 0 := not_ne_iff.mp fun hn => ne ((test Z (by simp [X,Y,Z,C,List.count_cons,Fin.succ_ne_zero,ne]) le_rfl).mp hn _ (by simp [Z]))
-  apply tx
-  have l : val X = a * val Y + b * val Z := by
-    unfold val
-    rw [lin,lin,lin]
-    ring
-  rw [l,ty,tz];ring
+theorem OG.S3d9e3e521248fa45960ede84ced2c0fd : let I := Fin 3;
+let L := Option I × Bool;
+let V := fun n : ℕ => Fin n → ℚ;
+let E := fun n : ℕ => Module.End ℚ (V n);
+let R := Bool → L → E 3;
+let sk := fun i : I => ((some i,true) : L);
+let D := fun (A : R) (a b : I) => (A true (sk b)).comp (A false (sk a));
+let mid := fun (A : R) (e : L) => (A true (sk 0)).comp (A false e);
+let stable := fun (A : R) (n : ℕ) (a b : I) =>
+  Module.finrank ℚ (LinearMap.range (D A a b)) = n ∧
+  ∀ c : I, Module.finrank ℚ (LinearMap.range ((D A a b).comp ((mid A (sk c)).comp (D A a b)))) = n;
+let factor := fun (n : ℕ) (T : E 3) (U : V n →ₗ[ℚ] V 3) (P : V 3 →ₗ[ℚ] V n) =>
+  T = U.comp P ∧ Function.Injective U ∧ Function.Surjective P;
+let shrink := fun (n : ℕ) (A : R) (U : V n →ₗ[ℚ] V 3) (P : V 3 →ₗ[ℚ] V n) (e : L) =>
+  P.comp ((mid A e).comp U);
+let expanded := fun (a b : I) (w : List L) => [sk a,sk b] ++ w.flatMap (fun e => [e,sk 0,sk a,sk b]);
+let run := fun (A : R) (x : V 3) (w : List L) =>
+  w.foldl (fun (z : Bool × V 3) e => (!z.1, A z.1 e z.2)) (false,x);
+let fixed := fun (n : ℕ) (T : L → E n) (x : V n) (w : List L) =>
+  w.foldl (fun z e => T e z) x;
+let fit := fun (n : ℕ) (T : L → E n) (r p : I → ℕ) =>
+  ∃ (u : V n) (v : V n →ₗ[ℚ] ℚ),
+    (∀ x, T (none,true) x = T (none,false) x + (v x) • u) ∧
+    ∀ c : I, ∃ (a : Fin 2 → V n) (b : Fin 2 → V n →ₗ[ℚ] ℚ) (h : Fin 2 → ℚ), ∀ x : V n,
+      T (some c,false) x = T (none,false) x + (∑ k : Fin 2, if k.val < r c then (b k x) • a k else 0) ∧
+      T (some c,true) x = T (some c,false) x +
+        (v x + ∑ k : Fin 2, if k.val < p c then h k * b k x else 0) •
+        (u + ∑ k : Fin 2, if p c ≤ k.val ∧ k.val < r c then h k • a k else 0);
+let inv := fun (n : ℕ) (T : L → E n) => ∀ c : I, Function.Bijective (T (sk c));
+let observe := fun (m n : ℕ) => V m →ₗ[ℚ] V n →ₗ[ℚ] ℚ;
+let allowed := fun (w : List L) => (w.filter fun e => !e.2).length ≤ 2 ∧ (w.filter fun e => e.1.isNone).length ≤ 1;
+let clean := fun (w : List L) (c : I) => ∀ e ∈ w, e.2 = true ∨ e.1 = some c;
+
+∀ T H : E 3,
+  Module.finrank ℚ (LinearMap.range (T.comp (H.comp T))) = Module.finrank ℚ (LinearMap.range T) →
+  LinearMap.range (T.comp (H.comp T)) = LinearMap.range T := by
+  intro I L V E R sk D mid stable factor shrink expanded run fixed fit inv observe allowed clean T H h
+  apply Submodule.eq_of_le_of_finrank_eq _ h
+  exact LinearMap.range_comp_le_range _ _
