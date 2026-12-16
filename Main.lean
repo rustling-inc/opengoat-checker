@@ -1,29 +1,46 @@
 import Mathlib
 
-theorem OG.S15d5b0dc8cce4fa4a44ce0beed80f551 : ∀ (n k D : ℕ) (m : Fin n → Fin k → Fin 2) (d : Fin n → Fin k → ℕ), (∃ s : Fin n → Fin k → ℕ, (∀ (j : Fin n) (r1 r2 : Fin k), r1 < r2 → s j r1 + d j r1 ≤ s j r2) ∧ (∀ (j1 j2 : Fin n) (r1 r2 : Fin k), (j1 ≠ j2 ∨ r1 ≠ r2) → m j1 r1 = m j2 r2 → s j1 r1 + d j1 r1 ≤ s j2 r2 ∨ s j2 r2 + d j2 r2 ≤ s j1 r1) ∧ (∀ (j : Fin n) (r : Fin k), s j r + d j r ≤ D)) ↔ (∃ s : Fin n → Fin k → ℕ, (∀ (j : Fin n) (r1 r2 : Fin k), r1 < r2 → s j r1 + d j r1.rev ≤ s j r2) ∧ (∀ (j1 j2 : Fin n) (r1 r2 : Fin k), (j1 ≠ j2 ∨ r1 ≠ r2) → m j1 r1.rev = m j2 r2.rev → s j1 r1 + d j1 r1.rev ≤ s j2 r2 ∨ s j2 r2 + d j2 r2.rev ≤ s j1 r1) ∧ (∀ (j : Fin n) (r : Fin k), s j r + d j r.rev ≤ D)) := by
-  intro n k D m d
-  let sched := fun (M : Fin n → Fin k → Fin 2) (t : Fin n → Fin k → ℕ) =>
-    ∃ s : Fin n → Fin k → ℕ, (∀ (j : Fin n) (r1 r2 : Fin k), r1 < r2 → s j r1 + t j r1 ≤ s j r2) ∧
-    (∀ (j1 j2 : Fin n) (r1 r2 : Fin k), (j1 ≠ j2 ∨ r1 ≠ r2) → M j1 r1 = M j2 r2 →
-    s j1 r1 + t j1 r1 ≤ s j2 r2 ∨ s j2 r2 + t j2 r2 ≤ s j1 r1) ∧ (∀ j r, s j r + t j r ≤ D)
-  have rev (M t) : sched M t → sched (fun j r => M j r.rev) (fun j r => t j r.rev) := by
-    rintro ⟨s,order,dis,cap⟩
-    refine ⟨fun j r => D - (s j r.rev + t j r.rev),?_,?_,?_⟩
-    · intro j a b h
-      have e := order j b.rev a.rev (by simpa)
-      have := cap j a.rev
-      dsimp only
+theorem OG.S4f90d5f8d12feedf27b386e9dc8564e6 : ∀ (n m D : ℕ) (p : Fin n → ℕ), (∀ i : Fin n, 0 < p i) → ((∃ f : Fin n → Fin m, ∀ k : Fin m, ((Finset.univ : Finset (Fin n)).filter (fun i : Fin n => f i = k)).sum p ≤ D) ↔ (∃ g : Fin (n + 1) → Fin (m + 1), ∀ k : Fin (m + 1), ((Finset.univ : Finset (Fin (n + 1))).filter (fun i : Fin (n + 1) => g i = k)).sum (fun i : Fin (n + 1) => if h : i.val < n then p ⟨i.val, h⟩ else D) ≤ D)) := by
+  intro n m D p hp
+  let w : Fin (n+1) → ℕ := fun i => if h : i.val < n then p ⟨i.val,h⟩ else D
+  have split (g : Fin (n+1) → Fin (m+1)) (k : Fin (m+1)) :
+      (Finset.univ.filter fun i => g i = k).sum w =
+      (∑ i : Fin n, if g i.castSucc = k then p i else 0) + (if g (Fin.last n) = k then D else 0) := by
+    rw [Finset.sum_filter,Fin.sum_univ_castSucc]
+    simp [w]
+  constructor
+  · rintro ⟨f,h⟩
+    let g : Fin (n+1) → Fin (m+1) := Fin.lastCases (Fin.last m) (fun i => (f i).castSucc)
+    refine ⟨g,fun k => ?_⟩
+    change (Finset.univ.filter fun i => g i = k).sum w ≤ D
+    rw [split]
+    cases k using Fin.lastCases with
+    | last => simp [g]
+    | cast k => simpa [g,Finset.sum_filter,show Fin.last m ≠ k.castSucc from Ne.symm (Fin.castSucc_ne_last k)] using h k
+  · rintro ⟨g,h⟩
+    let a := g (Fin.last n)
+    have spare (i : Fin n) : g i.castSucc ≠ a := by
+      intro he
+      have ha := h a
+      change (Finset.univ.filter fun i => g i = a).sum w ≤ D at ha
+      rw [split,ite_eq_left (show g (Fin.last n) = a from rfl)] at ha
+      have le : (if g i.castSucc = a then p i else 0) ≤ ∑ j : Fin n, if g j.castSucc = a then p j else 0 :=
+        Finset.single_le_sum (f := fun j : Fin n => if g j.castSucc = a then p j else 0) (fun _ _ => Nat.zero_le _) (Finset.mem_univ i)
+      rw [ite_eq_left he] at le
+      have := hp i
       omega
-    · intro i j a b ne eq
-      have n : i ≠ j ∨ a.rev ≠ b.rev := ne.imp_right (fun h q => h (by simpa using congrArg Fin.rev q))
-      have e := dis i j a.rev b.rev n eq
-      have hi := cap i a.rev
-      have hj := cap j b.rev
-      dsimp only
-      omega
-    · intro j r
-      have := cap j r.rev
-      dsimp only
-      omega
-  change sched m d ↔ sched (fun j r => m j r.rev) (fun j r => d j r.rev)
-  exact ⟨rev m d,fun h => by simpa using rev _ _ h⟩
+    let s := Equiv.swap a (Fin.last m)
+    have ns (i : Fin n) : s (g i.castSucc) ≠ Fin.last m := fun e => spare i (s.injective (e.trans (by simp [s])))
+    let f := fun i : Fin n => Fin.castPred (s (g i.castSucc)) (ns i)
+    have eq (i : Fin n) : (f i).castSucc = s (g i.castSucc) := by ext; rfl
+    refine ⟨f,fun k => ?_⟩
+    have hk := h (s.symm k.castSucc)
+    change (Finset.univ.filter fun i => g i = s.symm k.castSucc).sum w ≤ D at hk
+    rw [split] at hk
+    rw [Finset.sum_filter]
+    refine le_trans (le_of_eq ?_) (le_trans (Nat.le_add_right _ _) hk)
+    apply Finset.sum_congr rfl
+    intro i _
+    have iff : f i = k ↔ g i.castSucc = s.symm k.castSucc := by
+      rw [← s.apply_eq_iff_eq_symm_apply,← eq,Fin.castSucc_inj]
+    simp only [iff]
