@@ -1,34 +1,61 @@
 import Mathlib
 
-theorem OG.S59bc93bff95b8c3c68fd21b623158429 : open Finset in
-let masks : List ℕ := [34636833,35719234,37884036,42213640,50872848,69345793,71581730,76022852,83921032,68227344,138938625,142643714,151068708,135413832,136578192,276906113,285345026,269748740,271061032,272670800,553914433,538452098,539017476,541132296,545392688]
-let clear := fun (r : Fin 25) (j : Fin 30) ↦ (masks.getD r.val 0).testBit j.val = false
-let cols := fun s : Finset (Fin 25) ↦ univ.filter fun j : Fin 30 ↦ ∀ r ∈ s, clear r j
-let box := fun s : Finset (Fin 25) ↦ s.product (cols s)
-let fixed : Finset (Fin 25) := {0,1,5,6,13,23}
-let cells := univ.filter fun x : Fin 25 × Fin 30 ↦ x.1 ≠ 0 ∧ clear x.1 x.2
-∀ a b : Finset (Fin 25), 0 ∈ a → 0 ∈ b → a.card = 4 →
-  (∀ j, clear 0 j → j ∈ cols fixed ∪ cols a ∪ cols b) →
-  (b.card ≠ 10 ∨ (cols b).card ≠ 5) →
-  ∀ d : Finset (Fin 25), 0 ∉ d → d.card = 10 → (cols d).card = 5 →
-  let R := cells \ (box fixed ∪ box a ∪ box b ∪ box d)
-  450 ≤ (cells \ (box fixed ∪ box a ∪ box b)).card → R.card = 400 → (box d ∩ (box fixed ∪ box a ∪ box b)) = ∅ := by
-  intro masks clear cols box fixed cells a b _ _ _ _ _ d _ hd hc R lo hr
-  let U := box fixed ∪ box a ∪ box b
-  have sub : cells \ U ⊆ R ∪ box d := by
-    intro x hx
-    by_cases h : x ∈ box d
-    · exact Finset.mem_union_right _ h
-    obtain ⟨p,q⟩ := Finset.mem_sdiff.mp hx
-    exact Finset.mem_union_left _ (Finset.mem_sdiff.mpr ⟨p,fun he => (Finset.mem_union.mp he).elim q h⟩)
-  have size : (box d).card = 50 := by rw [show box d = d ×ˢ cols d from rfl,Finset.card_product,hd,hc]
-  have eq := Finset.eq_of_subset_of_card_le sub (by
-    apply (Finset.card_union_le R (box d)).trans
-    rw [size,hr]
-    exact lo)
-  apply Finset.eq_empty_iff_forall_notMem.mpr
-  intro x hx
-  obtain ⟨p,q⟩ := Finset.mem_inter.mp hx
-  have mem : x ∈ R ∪ box d := Finset.mem_union_right _ p
-  rw [← eq] at mem
-  exact (Finset.mem_sdiff.mp mem).2 q
+theorem OG.Se7b2a6fb06a442763b03d13ec9c583b3 : ∀ (P X U L V D : Fin 3 → ℤ) (G A H : (Fin 3 → ℤ) →ₗ[ℤ] (Fin 3 → ℤ)), X 2 = 0 → X 0 ≠ 0 ∨ X 1 ≠ 0 → A L = V → G U 0 ≠ 0 → G X 0 = 0 → G V 0 = 0 → G (A X) 2 = 0 → G (A V) 2 = 0 → G (A P) 2 ≠ 0 → G P 0 * D 0 = 0 → (D 0 = 0 → H X 0 = 0 ∧ H V 0 = 0) → H P 0 ≠ 0 → H L 0 = 0 → A X 2 = 0 → A V 2 = 0 → V 2 = 0 := by
+  intro P X U L V D G A H x2 hx al gu gx gv ax av ap dp dh ph lh xa va
+  by_contra v2
+  obtain ⟨k,r,nk,coords⟩ : ∃ k r : Fin 3, X k ≠ 0 ∧ ∀ i : Fin 3, i = k ∨ i = r ∨ i = 2 := by
+    rcases hx with h|h
+    · exact ⟨0,1,h,by decide⟩
+    · exact ⟨1,0,h,by decide⟩
+  let c := X k * V 2
+  have nc : c ≠ 0 := mul_ne_zero nk v2
+  let W := fun t : Fin 3 → ℤ => c • t - (X k * t 2) • V - (V 2 * t k - t 2 * V k) • X
+  have atK (t) : W t k = 0 := by simp [W,c]; ring
+  have at2 (t) : W t 2 = 0 := by simp [W,c,x2]; ring
+  have lin (B : (Fin 3 → ℤ) →ₗ[ℤ] (Fin 3 → ℤ)) (j : Fin 3) (bx : B X j = 0) (bv : B V j = 0) (t) :
+      B (W t) j = c * B t j := by simp only [W,map_sub,map_smul,Pi.sub_apply,Pi.smul_apply,smul_eq_mul,bx,bv,mul_zero,sub_zero]
+  have wn : W U r ≠ 0 := by
+    intro h
+    have e : W U = 0 := by
+      ext i
+      rcases coords i with hi|hi|hi <;> subst i
+      · exact atK _
+      · exact h
+      · exact at2 _
+    have f := lin G 0 gx gv U
+    rw [e,map_zero,Pi.zero_apply] at f
+    exact mul_ne_zero nc gu f.symm
+  have kernel (t) (ht : G t 0 = 0) : W t = 0 := by
+    have eq : W U r • W t = W t r • W U := by
+      ext i
+      rcases coords i with hi|hi|hi <;> subst i <;> simp [atK,at2,mul_comm]
+    have l := congrArg (fun z => G z 0) eq
+    simp only [map_smul,Pi.smul_apply,smul_eq_mul,lin G 0 gx gv,ht,mul_zero] at l
+    have h := (mul_eq_zero.mp l.symm).resolve_right (mul_ne_zero nc gu)
+    ext i
+    rcases coords i with hi|hi|hi <;> subst i
+    · exact atK _
+    · exact h
+    · exact at2 _
+  have force (B : (Fin 3 → ℤ) →ₗ[ℤ] (Fin 3 → ℤ)) (j : Fin 3) (bx : B X j = 0) (bv : B V j = 0)
+      (t) (nz : B t j ≠ 0) : W t r ≠ 0 := by
+    intro h
+    have e : W t = 0 := by
+      ext i
+      rcases coords i with hi|hi|hi <;> subst i
+      · exact atK _
+      · exact h
+      · exact at2 _
+    have f := lin B j bx bv t
+    rw [e,map_zero,Pi.zero_apply] at f
+    exact mul_ne_zero nc nz f.symm
+  have pn := force (G.comp A) 2 ax av P ap
+  have gn : G P 0 ≠ 0 := fun h => pn (by rw [kernel P h];rfl)
+  obtain ⟨h1,h2⟩ := dh ((mul_eq_zero.mp dp).resolve_left gn)
+  have l := force A 2 xa va L (by rw [al];exact v2)
+  have eq : W L r • W P = W P r • W L := by
+    ext i
+    rcases coords i with hi|hi|hi <;> subst i <;> simp [atK,at2,mul_comm]
+  have f := congrArg (fun z => H z 0) eq
+  simp only [map_smul,Pi.smul_apply,smul_eq_mul,lin H 0 h1 h2,lh,mul_zero] at f
+  exact mul_ne_zero l (mul_ne_zero nc ph) f
