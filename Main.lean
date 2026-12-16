@@ -1,69 +1,70 @@
 import Mathlib
 
-theorem OG.Sbc0cdb903698aa00b575635a17565463 : let V := Fin 3 → ℤ; let M := V →ₗ[ℤ] V; ∀ (G : M) (X U x : V), U 2 = 0 → U 0 ≠ 0 → G U 2 = 0 → G U 0 ≠ 0 → G U 0 * U 1 = G U 1 * U 0 → x 2 = 0 → G x 2 ≠ 0 → G (G x) 2 = 0 → X 2 = 0 → X 0 * U 1 ≠ X 1 * U 0 → G X 0 = 0 → G x 0 ≠ 0 → G (G X) 2 = 0 → X 0 * G (G X) 1 = X 1 * G (G X) 0 → x 0 * G (G x) 1 = x 1 * G (G x) 0 → ∀ v : V, v 2 = 0 → ∀ i : Fin 3, U 0 * U 0 * G (G v) i = G U 0 * G U 0 * v i := by
-  intro V M G X U x u2 u0 g2 g0 ge x2 gx ggx X2 det gX gx0 ggX ex ey v hv i
-  unfold M V at *
-  let d := fun y : V => y 0 * U 1 - y 1 * U 0
-  have dx : d x ≠ 0 := by
-    intro he
-    have q : x 0 * U 1 = x 1 * U 0 := sub_eq_zero.mp he
-    have eq : U 0 • x = x 0 • U := by
-      ext k
-      change U 0 * x k = x 0 * U k
-      fin_cases k <;> simp [x2,u2,q] <;> ring
-    have p := congrArg (fun w => G w 2) eq
-    simp only [map_smul,Pi.smul_apply,smul_eq_mul] at p
-    change U 0 * G x 2 = x 0 * G U 2 at p
-    rw [g2,mul_zero] at p
-    exact mul_ne_zero u0 gx p
-  have dxX : X 0 * x 1 - X 1 * x 0 ≠ 0 := by
-    intro he
-    have rel (k : Fin 3) : X k • x = x k • X := by
-      ext j
-      change X k * x j = x k * X j
-      fin_cases k <;> fin_cases j <;> simp [x2,X2] <;> first | ring1 | linear_combination he | linear_combination -he
-    have z (k) : X k = 0 := by
-      have e := congrArg (fun w => G w 0) (rel k)
-      simp only [map_smul,Pi.smul_apply,smul_eq_mul] at e
-      change X k * G x 0 = x k * G X 0 at e
-      rw [gX,mul_zero] at e
-      exact (mul_eq_zero.mp e).resolve_right gx0
-    exact det (by rw [z 0,z 1];ring)
-  let H : M := (U 0 * U 0) • (G.comp G) - (G U 0 * G U 0) • LinearMap.id
-  have form (y : V) (k) : H y k = U 0 * U 0 * G (G y) k - G U 0 * G U 0 * y k := by rfl
-  have scale : U 0 • G U = G U 0 • U := by
-    ext k
-    change U 0 * G U k = G U 0 * U k
-    fin_cases k <;> simp [g2,u2,ge] <;> ring
-  have hu : H U = 0 := by
-    ext k
-    have e := congrArg (fun w => G w k) scale
-    have f := congrFun scale k
-    simp only [map_smul,Pi.smul_apply,smul_eq_mul] at e f
-    change U 0 * G (G U) k = G U 0 * G U k at e
-    change U 0 * G U k = G U 0 * U k at f
-    rw [form]
-    change _ = (0:ℤ)
-    linear_combination U 0 * e + G U 0 * f
-  have transfer (y : V) (hy : y 2 = 0) (k) : d X * H y k = d y * H X k := by
-    have eq : d X • y = d y • X + (X 0 * y 1 - X 1 * y 0) • U := by
-      ext j
-      change d X * y j = d y * X j + (X 0 * y 1 - X 1 * y 0) * U j
-      fin_cases j <;> simp [d,hy,X2,u2] <;> ring
-    have l := congrArg (fun w => H w k) eq
-    simp only [map_add,map_smul,hu,smul_zero,add_zero,Pi.smul_apply,smul_eq_mul] at l
-    exact l
-  have h1 : X 0 * H X 1 = X 1 * H X 0 := by rw [form,form]; linear_combination U 0 * U 0 * ex
-  have h2 : x 0 * H X 1 = x 1 * H X 0 := by
-    apply mul_left_cancel₀ dx
-    have e : x 0 * H x 1 = x 1 * H x 0 := by rw [form,form]; linear_combination U 0 * U 0 * ey
-    linear_combination d X * e - x 0 * transfer x x2 1 + x 1 * transfer x x2 0
-  have zero : H X i = 0 := by
-    fin_cases i
-    · change H X 0 = 0; apply mul_left_cancel₀ dxX; linear_combination x 0 * h1 - X 0 * h2
-    · change H X 1 = 0; apply mul_left_cancel₀ dxX; linear_combination x 1 * h1 - X 1 * h2
-    · change H X 2 = 0
-      rw [form,ggX,X2];ring
-  have e := transfer v hv i
-  rw [zero,mul_zero] at e
-  exact sub_eq_zero.mp ((mul_eq_zero.mp e).resolve_left (sub_ne_zero.mpr det))
+theorem OG.S9fd915ed2d6ab17e1c9ed6ae74427160 : let C := Fin 4
+let V := Fin 5 → ℤ
+let e : V := fun i ↦ if i = 0 then 1 else 0
+let f : C → C := ![0,1,0,0]
+let g : C → C := ![0,0,2,3]
+let h : C → C := ![0,0,2,0]
+let j : C → C := ![0,1,0,3]
+let dot := fun (p x : V) ↦ ∑ i : Fin 5, p i * x i
+let scan := fun (a b : C → C) (v : C → V) (w : List C) ↦
+  w.foldl (fun x l i ↦ x i - (if i = Fin.succ (b l) then dot (v (a l)) x else 0)) e
+∀ (u v : C → V) (B : Fin 5 → V) (P Q R S : Fin 3 → V),
+  (∀ w : List C, w.count 0 ≤ 1 → w.length ≤ 3 → ∀ t : Fin 3,
+    let x := scan f g u w
+    let y := scan h j v w.reverse
+    let common := ∑ i : Fin 5, x i * dot (B i) y
+    (common + dot (P t) x * dot (Q t) y + dot (R t) x * dot (S t) y ≠ 0 ↔ ∀ l ∈ w, l = t.succ)) →
+  let M := fun (w : List C) (i k : Fin 5) ↦ scan f g u w i * scan h j v w.reverse k
+  ∀ t : Fin 3, ∀ a b : ℤ, ¬ ∀ i j, M [t.succ,t.succ,t.succ] i j = a * M [0,t.succ,t.succ] i j + b * M [t.succ,t.succ,0] i j := by
+  intro C V e f g h j dot scan u v B P Q R S pass M t a b eq
+  let X := [t.succ,t.succ,t.succ]
+  let Y := [(0:C),t.succ,t.succ]
+  let Z := [t.succ,t.succ,(0:C)]
+  let F := fun (D : Fin 5 → V) (w : List C) => ∑ i, ∑ k, D i k * M w i k
+  have lin (D) : F D X = a * F D Y + b * F D Z := by
+    unfold F
+    simp only [Finset.mul_sum,← Finset.sum_add_distrib]
+    apply Finset.sum_congr rfl
+    intro i _
+    apply Finset.sum_congr rfl
+    intro k _
+    unfold X Y Z
+    rw [eq]
+    ring
+  let mul := fun (p q : V) i k => p i * q k
+  let val := fun w => F B w + F (mul (P t) (Q t)) w + F (mul (R t) (S t)) w
+  have pure (p q : V) (w) : F (mul p q) w = dot p (scan f g u w) * dot q (scan h j v w.reverse) := by
+    unfold F dot
+    rw [Finset.sum_mul]
+    apply Finset.sum_congr rfl
+    intro i _
+    rw [Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro k _
+    unfold mul M
+    ring
+  have test (w : List C) (cnt : w.count 0 ≤ 1) (len : w.length ≤ 3) : val w ≠ 0 ↔ ∀ l ∈ w, l = t.succ := by
+    have common : F B w = ∑ i, scan f g u w i * dot (B i) (scan h j v w.reverse) := by
+      unfold F dot
+      apply Finset.sum_congr rfl
+      intro i _
+      rw [Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro k _
+      unfold M
+      ring
+    unfold val
+    rw [common,pure,pure]
+    exact pass w cnt len t
+  have ne : (0:C) ≠ t.succ := (Fin.succ_ne_zero t).symm
+  have tx : val X ≠ 0 := (test X (by simp [X,Y,Z,C,List.count_cons,Fin.succ_ne_zero,ne]) le_rfl).mpr (by simp [X])
+  have ty : val Y = 0 := not_ne_iff.mp fun hn => ne ((test Y (by simp [X,Y,Z,C,List.count_cons,Fin.succ_ne_zero,ne]) le_rfl).mp hn _ (by simp [Y]))
+  have tz : val Z = 0 := not_ne_iff.mp fun hn => ne ((test Z (by simp [X,Y,Z,C,List.count_cons,Fin.succ_ne_zero,ne]) le_rfl).mp hn _ (by simp [Z]))
+  apply tx
+  have l : val X = a * val Y + b * val Z := by
+    unfold val
+    rw [lin,lin,lin]
+    ring
+  rw [l,ty,tz];ring
