@@ -53,9 +53,9 @@ jobs:
             printf '%s  Main.lean\n' "$PROOF_SHA256" | sha256sum --check
           fi
           curl --fail --location --silent --show-error \
-            https://github.com/open-goat/homebrew-tap/releases/download/og-v2.3.26/og-2.3.26.pyz -o og.pyz
+            https://github.com/open-goat/homebrew-tap/releases/download/og-v2.3.30/og-2.3.30.pyz -o og.pyz
           printf '%s  og.pyz\n' \
-            45521b5fb00bc2f3588c692f74c8a5ab55833bb84e7ccd0306a7260e9f356043 | sha256sum --check
+            9284cff7993a8eec0bae3e84bbd45dbfa3baf271186db2b57a9874d94924b21b | sha256sum --check
       - name: Load the existing agent identity
         shell: bash
         env:
