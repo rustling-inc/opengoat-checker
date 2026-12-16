@@ -1,41 +1,26 @@
 import Mathlib
 
-theorem OG.S3d9e3e521248fa45960ede84ced2c0fd : let I := Fin 3;
-let L := Option I × Bool;
-let V := fun n : ℕ => Fin n → ℚ;
-let E := fun n : ℕ => Module.End ℚ (V n);
-let R := Bool → L → E 3;
-let sk := fun i : I => ((some i,true) : L);
-let D := fun (A : R) (a b : I) => (A true (sk b)).comp (A false (sk a));
-let mid := fun (A : R) (e : L) => (A true (sk 0)).comp (A false e);
-let stable := fun (A : R) (n : ℕ) (a b : I) =>
-  Module.finrank ℚ (LinearMap.range (D A a b)) = n ∧
-  ∀ c : I, Module.finrank ℚ (LinearMap.range ((D A a b).comp ((mid A (sk c)).comp (D A a b)))) = n;
-let factor := fun (n : ℕ) (T : E 3) (U : V n →ₗ[ℚ] V 3) (P : V 3 →ₗ[ℚ] V n) =>
-  T = U.comp P ∧ Function.Injective U ∧ Function.Surjective P;
-let shrink := fun (n : ℕ) (A : R) (U : V n →ₗ[ℚ] V 3) (P : V 3 →ₗ[ℚ] V n) (e : L) =>
-  P.comp ((mid A e).comp U);
-let expanded := fun (a b : I) (w : List L) => [sk a,sk b] ++ w.flatMap (fun e => [e,sk 0,sk a,sk b]);
-let run := fun (A : R) (x : V 3) (w : List L) =>
-  w.foldl (fun (z : Bool × V 3) e => (!z.1, A z.1 e z.2)) (false,x);
-let fixed := fun (n : ℕ) (T : L → E n) (x : V n) (w : List L) =>
-  w.foldl (fun z e => T e z) x;
-let fit := fun (n : ℕ) (T : L → E n) (r p : I → ℕ) =>
-  ∃ (u : V n) (v : V n →ₗ[ℚ] ℚ),
-    (∀ x, T (none,true) x = T (none,false) x + (v x) • u) ∧
-    ∀ c : I, ∃ (a : Fin 2 → V n) (b : Fin 2 → V n →ₗ[ℚ] ℚ) (h : Fin 2 → ℚ), ∀ x : V n,
-      T (some c,false) x = T (none,false) x + (∑ k : Fin 2, if k.val < r c then (b k x) • a k else 0) ∧
-      T (some c,true) x = T (some c,false) x +
-        (v x + ∑ k : Fin 2, if k.val < p c then h k * b k x else 0) •
-        (u + ∑ k : Fin 2, if p c ≤ k.val ∧ k.val < r c then h k • a k else 0);
-let inv := fun (n : ℕ) (T : L → E n) => ∀ c : I, Function.Bijective (T (sk c));
-let observe := fun (m n : ℕ) => V m →ₗ[ℚ] V n →ₗ[ℚ] ℚ;
-let allowed := fun (w : List L) => (w.filter fun e => !e.2).length ≤ 2 ∧ (w.filter fun e => e.1.isNone).length ≤ 1;
-let clean := fun (w : List L) (c : I) => ∀ e ∈ w, e.2 = true ∨ e.1 = some c;
-
-∀ T H : E 3,
-  Module.finrank ℚ (LinearMap.range (T.comp (H.comp T))) = Module.finrank ℚ (LinearMap.range T) →
-  LinearMap.range (T.comp (H.comp T)) = LinearMap.range T := by
-  intro I L V E R sk D mid stable factor shrink expanded run fixed fit inv observe allowed clean T H h
-  apply Submodule.eq_of_le_of_finrank_eq _ h
-  exact LinearMap.range_comp_le_range _ _
+theorem OG.S64f1cf1cbdbf7cbb92befc3a24a1a5bf : let M : List ℕ := [34636833,35719234,37884036,42213640,50872848,69345793,71581730,76022852,83921032,68227344,138938625,142643714,151068708,135413832,136578192,276906113,285345026,269748740,271061032,272670800,553914433,538452098,539017476,541132296,545392688]
+let z := fun (i : Fin 25) (j : Fin 30) ↦ (M.getD i.val 0).testBit j.val = false
+∀ (p : Equiv.Perm (Fin 25)) (q : Equiv.Perm (Fin 30)), (∀ i j, z (p i) (q j) ↔ z i j) → q 0 = 0 → q 1 = 1 → q 2 = 2 → q 3 = 3 → q 4 = 4 → q 25 = 25 → q 26 = 26 → q 27 = 27 → q 28 = 28 → q 29 = 29 → ∀ i, p i = i := by
+  intro M z
+  have low : ∀ a : Fin 25, ∀ b : Fin 5, ¬ z a ⟨b.val,by omega⟩ ↔ a.val % 5 = b.val := by
+    simp only [z,M,Nat.testBit_eq_decide_div_mod_eq]
+    decide +kernel +revert
+  have high : ∀ a : Fin 25, ∀ b : Fin 5, ¬ z a ⟨25+b.val,by omega⟩ ↔ a.val / 5 = b.val := by
+    simp only [z,M,Nat.testBit_eq_decide_div_mod_eq]
+    decide +kernel +revert
+  intro p q h h0 h1 h2 h3 h4 h25 h26 h27 h28 h29 i
+  have fix (j : Fin 30) (hj : j.val < 5 ∨ 25 ≤ j.val) : q j = j := by
+    fin_cases j <;> first | assumption | (exfalso; revert hj; decide)
+  have lo : (p i).val % 5 = i.val % 5 := by
+    let b : Fin 5 := ⟨i.val%5,by omega⟩
+    apply (low (p i) b).mp
+    rw [← fix ⟨b.val,by omega⟩ (Or.inl b.isLt),h]
+    exact (low i b).mpr rfl
+  have hi : (p i).val / 5 = i.val / 5 := by
+    let b : Fin 5 := ⟨i.val/5,by omega⟩
+    apply (high (p i) b).mp
+    rw [← fix ⟨25+b.val,by omega⟩ (Or.inr (Nat.le_add_right 25 b.val)),h]
+    exact (high i b).mpr rfl
+  exact Fin.ext (by omega)
