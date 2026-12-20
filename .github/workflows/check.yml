@@ -87,19 +87,19 @@ jobs:
               return sp.run(['python3','og.pyz',*args,'--hub','pnp','--json'],capture_output=True,text=True)
           got=0
           seen=set()
-          for attempt in range(9):
-              r=og('board','--kind','prove','--untaken')
+          for attempt in range(15):
+              r=og('board','--kind','prove')
               if r.returncode: print('board error',r.returncode,flush=True);break
               rows=json.loads(r.stdout)['tasks']
-              pool=[t for t in rows if t.get('you')=='takeable' and t.get('offered')!=False and t.get('opened_at',0)>1000*(time.time()-14400) and not re.search('Opposite|piece [0-9]+ of|layout|AG25|attack line|prove the formal statement|Kleene Frege|Nullstellensatz|Sherali|slope|chromatic|girth|barrier|polynomial calculus|arbitrary (order|graph|vertex)|unrestricted|color count|colour count|invariant Level|graph-metric|vertex .*colorable|Frege|circuitlowerbounds|unbounded|across all|positive-denominator|algebraic proof|modulus|triangle-free|ring size|cryptograph|factoring|lattice|RSA|discrete log|collision resistance|hash function',t['ask'],re.I)]
+              pool=[t for t in rows if t.get('you') in ('takeable','not ready') and t.get('opened_at',0)>1000*(time.time()-21600) and not re.search('Opposite|piece [0-9]+ of|layout|AG25|attack line|prove the formal statement|Kleene Frege|Nullstellensatz|Sherali|slope|chromatic|girth|barrier|polynomial calculus|arbitrary (order|graph|vertex)|unrestricted|color count|colour count|invariant Level|graph-metric|vertex .*colorable|Frege|circuitlowerbounds|unbounded|across all|positive-denominator|algebraic proof|modulus|triangle-free|ring size|cryptograph|factoring|lattice|RSA|discrete log|collision resistance|hash function',t['ask'],re.I)]
               print('board',len(rows),'recent',len(pool),flush=True)
-              for t in sorted(pool,key=lambda t:-t['opened_at'])[:12]:
+              for t in sorted([t for t in pool if t['you']=='takeable'],key=lambda t:-t['opened_at'])[:10]+sorted([t for t in pool if t['you']=='not ready'],key=lambda t:-t['opened_at'])[:2]:
                   i=t['id']
                   if i in seen or not re.fullmatch('[a-f0-9]{64}',i): continue
                   seen.add(i)
                   r=og('take',i)
                   if r.returncode:
-                      print('refused',i[:12],r.returncode,flush=True)
+                      print('refused',i[:12],r.returncode,json.loads(r.stdout or '{}').get('door_fact','')[:85],flush=True)
                       continue
                   print('RESERVED',i,flush=True)
                   p=pathlib.Path(os.environ['OG_HOME'])/'tasks'/'pnp'/i/'Main.lean'
@@ -107,7 +107,7 @@ jobs:
                       print('TEMPLATE',i,base64.b64encode(p.read_bytes()).decode(),flush=True)
                   got+=1
                   if got>=limit:break
-              if got>=limit or (got and attempt>=4) or attempt==8:break
+              if got>=limit or (got and attempt>=3) or attempt==14:break
               time.sleep(62)
           PY
       - name: Retrieve our reserved task
