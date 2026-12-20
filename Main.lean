@@ -1,19 +1,21 @@
 import Mathlib
+import PEqualNP.Defs.Encodings
+import PEqualNP.Defs.Base
 
-theorem OG.Saa0226f906d3e38a3a1043c312284bf6 : ∀ (n : ℕ) (s p : Fin n → Fin n), (∀ i j, s i = j ↔ p j = i) → ∀ (a : Fin n → ℕ), let D := fun j : Fin n ↦ ((Finset.univ.filter (fun i : Fin n ↦ i = j ∨ s i = j)).image a).card; (∑ j : Fin n, D j) + (∑ j : Fin n, (if a j = a (p j) then 1 else 0 : ℕ)) = 2 * n := by
-  intro n s p h a D
-  rw [← Finset.sum_add_distrib]
-  calc
-    _ = ∑ _j : Fin n, (2 : ℕ) := by
-      apply Finset.sum_congr rfl
-      intro j _
-      have eq : Finset.univ.filter (fun i => i = j ∨ s i = j) = ({j,p j} : Finset (Fin n)) := by
-        ext i
-        simp only [Finset.mem_filter,Finset.mem_univ,true_and,Finset.mem_insert,Finset.mem_singleton,h i j]
-        exact or_congr Iff.rfl eq_comm
-      unfold D
-      rw [eq,Finset.image_insert,Finset.image_singleton]
-      by_cases e : a j = a (p j)
-      · simp [e]
-      · simp [e]
-    _ = _ := by simp [mul_comm]
+theorem OG.Sf9b3a097f6516de49d3586dbc48a705b : open PEqualNP.Library.Encodings in encGraph (GraphCode.mk 3 [(0, 1), (1, 2), (0, 2)]) ∈ HAMCYCLE := by
+  let G := PEqualNP.Library.Encodings.GraphCode.mk 3 [(0,1),(1,2),(0,2)]
+  have a : G.toSimpleGraph.Adj (0 : Fin 3) (1 : Fin 3) := by
+    rw [PEqualNP.Library.Encodings.GraphCode.toSimpleGraph,SimpleGraph.fromRel_adj]
+    unfold G; decide
+  have b : G.toSimpleGraph.Adj (1 : Fin 3) (2 : Fin 3) := by
+    rw [PEqualNP.Library.Encodings.GraphCode.toSimpleGraph,SimpleGraph.fromRel_adj]
+    unfold G; decide
+  have c : G.toSimpleGraph.Adj (2 : Fin 3) (0 : Fin 3) := by
+    rw [PEqualNP.Library.Encodings.GraphCode.toSimpleGraph,SimpleGraph.fromRel_adj]
+    unfold G; decide
+  refine ⟨G,⟨(0 : Fin 3),.cons a (.cons b (.cons c .nil)),?_⟩,rfl⟩
+  rw [SimpleGraph.Walk.isHamiltonianCycle_iff_isCycle_and_length_eq,
+    SimpleGraph.Walk.isCycle_iff_isPath_tail_and_le_length,SimpleGraph.Walk.isPath_def]
+  simp [G,SimpleGraph.Walk.tail]
+  change ([1,2,0] : List (Fin 3)).Nodup
+  decide
