@@ -1,19 +1,27 @@
 import Mathlib
 
-theorem OG.Se6e76a47fd9fed5f81b78cb84ae22e2d : ∀ (n r : ℕ) (p : Fin n → Fin r), ((∀ i, ∃ u, p u = i) ∧ (∀ u i, i ≤ p u → ∃ v, v ≤ u ∧ p v = i)) → ∃ f : Fin r → Fin n, (∀ i j, f i ≤ f j ↔ i ≤ j) ∧ (∀ i u, f i = u ↔ p u = i ∧ ∀ v, p v = i → u ≤ v) := by
-  classical
-  intro n r p h
-  have least (i : Fin r) : ∃ u, p u = i ∧ ∀ v, p v = i → u ≤ v := by
-    let A := Finset.univ.filter fun v => p v = i
-    obtain ⟨v,hv⟩ := h.1 i
-    have ne : A.Nonempty := ⟨v,Finset.mem_filter.mpr ⟨Finset.mem_univ _,hv⟩⟩
-    exact ⟨A.min' ne,(Finset.mem_filter.mp (A.min'_mem ne)).2,fun w hw => A.min'_le _ (Finset.mem_filter.mpr ⟨Finset.mem_univ _,hw⟩)⟩
-  choose f hf using least
-  have mono : Monotone f := by
-    intro i j le
-    obtain ⟨u,hu,eq⟩ := h.2 (f j) i (by rwa [(hf j).1])
-    exact ((hf i).2 u eq).trans hu
-  refine ⟨f,fun i j => ⟨fun le => ?_,fun le => mono le⟩,fun i u => ⟨fun e => e ▸ hf i,fun hu => le_antisymm ((hf i).2 u hu.1) (hu.2 _ (hf i).1)⟩⟩
-  by_contra! l
-  have e := le_antisymm le (mono l.le)
-  exact l.ne ((hf j).1.symm.trans ((congrArg p e.symm).trans (hf i).1))
+theorem OG.S96813d1594fde97d8b886c7ff939a5af : ∀ n k : ℕ, let h := n+1+k+1; let A := fun i j : ℕ ↦ h+(i*n+j); let B := fun i : ℕ ↦ A i i :: (List.range i).flatMap (fun t ↦ [A t i,A i t]); ∀ i : ℕ, i+1 ≤ n → let p := (List.range i).flatMap B ++ [A i i]; p.length = i*i+1 ∧ ∃ q : List ℕ, (List.range n).flatMap B = p ++ q := by
+  intro n k h A B i hi p
+  have count (a : ℕ) (f : ℕ → List ℕ) (hf : ∀ j, (f j).length = 2) :
+      ((List.range a).flatMap f).length = 2*a := by
+    induction a with
+    | zero => simp
+    | succ a ih =>
+      rw [List.range_succ,List.flatMap_append,List.length_append,ih]
+      simp [hf]; omega
+  have size (a : ℕ) : ((List.range a).flatMap B).length = a*a := by
+    induction a with
+    | zero => simp
+    | succ a ih =>
+      rw [List.range_succ,List.flatMap_append,List.length_append,ih]
+      have e : (B a).length = 2*a+1 := by
+        unfold B
+        rw [List.length_cons,count a _ (fun j => rfl)]
+      simp only [List.flatMap_cons,List.flatMap_nil,List.append_nil,e]
+      ring
+  constructor
+  · simp [p,size]
+  · obtain ⟨q,hq⟩ := Nat.exists_eq_add_of_le hi
+    rw [hq,List.range_add,List.range_succ,List.flatMap_append,List.flatMap_append]
+    refine ⟨((List.range i).flatMap (fun t => [A t i,A i t])) ++ ((List.range q).map ((i+1) + ·)).flatMap B,?_⟩
+    simp [p,B,List.append_assoc,add_comm]
