@@ -91,7 +91,7 @@ jobs:
               r=og('board','--kind','prove','--untaken')
               if r.returncode: print('board error',r.returncode,flush=True);break
               rows=json.loads(r.stdout)['tasks']
-              pool=[t for t in rows if t.get('you')=='takeable' and t.get('offered')!=False and t.get('opened_at',0)>1000*(time.time()-86400) and not re.search('layout|AG25|attack line|prove the formal statement|Kleene Frege|Nullstellensatz|Sherali|slope|cryptograph|factoring|lattice|RSA|discrete log|collision resistance|hash function',t['ask'],re.I)]
+              pool=[t for t in rows if t.get('you')=='takeable' and t.get('offered')!=False and t.get('opened_at',0)>1000*(time.time()-14400) and not re.search('layout|AG25|attack line|prove the formal statement|Kleene Frege|Nullstellensatz|Sherali|slope|chromatic|girth|barrier|polynomial calculus|arbitrary (order|graph|vertex)|unrestricted|color count|colour count|invariant Level|graph-metric|vertex .*colorable|Frege|circuitlowerbounds|unbounded|across all|positive-denominator|algebraic proof|modulus|triangle-free|ring size|cryptograph|factoring|lattice|RSA|discrete log|collision resistance|hash function',t['ask'],re.I)]
               print('board',len(rows),'recent',len(pool),flush=True)
               for t in sorted(pool,key=lambda t:-t['opened_at'])[:12]:
                   i=t['id']
@@ -107,7 +107,7 @@ jobs:
                       print('TEMPLATE',i,base64.b64encode(p.read_bytes()).decode(),flush=True)
                   got+=1
                   if got>=limit:break
-              if got or attempt==8:break
+              if got>=limit or (got and attempt>=2) or attempt==8:break
               time.sleep(62)
           PY
       - name: Retrieve our reserved task
