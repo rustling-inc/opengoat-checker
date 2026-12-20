@@ -1,7 +1,20 @@
 import Mathlib
 
-theorem OG.S98c16b15e6cbdc0f945776884618978a : ∀ (a b c d : ℕ), let R := fun i j : ℕ ↦ (∃ h : ℕ, h+1 ≤ a ∧ i=h ∧ j=h) ∨ (∃ h : ℕ, h+1 ≤ b ∧ i=a+1+h ∧ j=a+c+h) ∨ (∃ h : ℕ, h+1 ≤ c ∧ i=a+1+b+1+h ∧ j=a+h) ∨ (∃ h : ℕ, h+1 ≤ d ∧ i=a+1+b+1+c+1+h ∧ j=a+c+b+h); ∀ i k m j l n, R i j → R k l → R m n → i+1 ≤ k → k+1 ≤ m → (l+1 ≤ j ∧ j+1 ≤ n ↔ a+1 ≤ i ∧ i ≤ a+b ∧ a+b+2 ≤ k ∧ k ≤ a+b+c+1 ∧ a+b+c+3 ≤ m) := by
-  intro a b c d R i k m j l n h1 h2 h3 u v
-  rcases h1 with (⟨x,hx,rfl,rfl⟩|⟨x,hx,rfl,rfl⟩|⟨x,hx,rfl,rfl⟩|⟨x,hx,rfl,rfl⟩) <;>
-    rcases h2 with (⟨y,hy,rfl,rfl⟩|⟨y,hy,rfl,rfl⟩|⟨y,hy,rfl,rfl⟩|⟨y,hy,rfl,rfl⟩) <;>
-    rcases h3 with (⟨z,hz,rfl,rfl⟩|⟨z,hz,rfl,rfl⟩|⟨z,hz,rfl,rfl⟩|⟨z,hz,rfl,rfl⟩) <;> omega
+theorem OG.Sf66ce10e1cb54c427a0da468afc5ef17 : ∀ (m : ℕ), let n := m+1; let d := n*n; let s := (m*d+m)*d; let r := s-1; let w := m*d*d-1; 2*(d*d*d + d*(d-1)*r + n*m*w) ≤ 2*n*d*d*d*d := by
+  intro m n d s r w
+  have hd : 1 ≤ d := by unfold d n; nlinarith
+  have cut : d * (d-1) * s + d * s = d*d*s := by
+    have h := Nat.sub_add_cancel hd
+    calc
+      _ = d * ((d-1)+1) * s := by ring
+      _ = _ := by rw [h]
+  have eq : d*d*d + d*(d-1)*s + n*m*(m*d*d) + d*d*(m^4+3*m^3+4*m^2+3*m) = n*d*d*d*d := by
+    suffices he : d*d*d + d*(d-1)*s + n*m*(m*d*d) + d*d*(m^4+3*m^3+4*m^2+3*m) + d*s = n*d*d*d*d + d*s by exact Nat.add_right_cancel he
+    rw [show d*d*d + d*(d-1)*s + n*m*(m*d*d) + d*d*(m^4+3*m^3+4*m^2+3*m) + d*s =
+      d*d*d + (d*(d-1)*s+d*s) + n*m*(m*d*d) + d*d*(m^4+3*m^3+4*m^2+3*m) by ring, cut]
+    unfold s d n
+    ring
+  have h1 := Nat.mul_le_mul_left (d*(d-1)) (Nat.sub_le s 1)
+  have h2 := Nat.mul_le_mul_left (n*m) (Nat.sub_le (m*d*d) 1)
+  unfold r w
+  nlinarith only [h1,h2,eq,Nat.zero_le (d*d*(m^4+3*m^3+4*m^2+3*m))]
