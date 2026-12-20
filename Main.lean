@@ -1,14 +1,7 @@
 import Mathlib
-import PEqualNP.Defs.ApproximateDegree
-import PEqualNP.Defs.Base
 
-theorem OG.Sd77ba3dc3b9e0fe03429e771b7ad4d14 : ∀ (n d : ℕ) (A : Finset (Fin n → Bool)) (w : (Fin n → Bool) → ℚ) (c : Finset (Fin n) → ℚ), PEqualNP.Library.MultilinearDegreeLE n c d → (∀ S : Finset (Fin n), S.card ≤ d → Finset.sum (A.filter (fun x => ∀ i : Fin n, i ∈ S → x i = true)) w = 0) → Finset.sum A (fun x => w x * PEqualNP.Library.multilinearEval n c x) = 0 := by
-  intro n d A w c degree vanish
-  simp only [PEqualNP.Library.multilinearEval,Finset.sum_filter,Finset.mul_sum,mul_ite,mul_zero]
-  rw [Finset.sum_comm]
-  apply Finset.sum_eq_zero
-  intro S _
-  rw [← Finset.sum_filter,← Finset.sum_mul]
-  rcases le_or_gt S.card d with h|h
-  · rw [vanish S h,zero_mul]
-  · rw [degree S h,mul_zero]
+theorem OG.S459b95101ceea20533664ef8709cc11e : ¬ (∀ n : ℤ, 1 ≤ n → let C := fun u v i j : ℤ ↦ 0 ≤ i ∧ i ≤ u ∧ 0 ≤ j ∧ j ≤ v; let X := C (n+1) n; let Y := C n (n+1); ∀ G H : ℤ → ℤ → Prop, (G = X ∨ G = Y) → (H = X ∨ H = Y) → ∀ i j : ℤ, C (n+1) (n+1) i j → (¬ (G i j ∨ H (n+1-i) (n+1-j)) ↔ (i = 0 ∧ j = n+1 ∧ G = X ∧ H = X) ∨ (i = n+1 ∧ j = 0 ∧ G = Y ∧ H = Y))) := by
+  intro h
+  let X := fun i j : ℤ => 0 ≤ i ∧ i ≤ 2 ∧ 0 ≤ j ∧ j ≤ 1
+  have t := h 1 le_rfl X X (.inl rfl) (.inl rfl) 0 2 (by decide)
+  exact (t.mpr (.inl ⟨rfl,rfl,rfl,rfl⟩)) (.inr (by unfold X;norm_num))
