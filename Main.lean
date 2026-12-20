@@ -1,20 +1,19 @@
 import Mathlib
 
-theorem OG.Sf66ce10e1cb54c427a0da468afc5ef17 : ∀ (m : ℕ), let n := m+1; let d := n*n; let s := (m*d+m)*d; let r := s-1; let w := m*d*d-1; 2*(d*d*d + d*(d-1)*r + n*m*w) ≤ 2*n*d*d*d*d := by
-  intro m n d s r w
-  have hd : 1 ≤ d := by unfold d n; nlinarith
-  have cut : d * (d-1) * s + d * s = d*d*s := by
-    have h := Nat.sub_add_cancel hd
-    calc
-      _ = d * ((d-1)+1) * s := by ring
-      _ = _ := by rw [h]
-  have eq : d*d*d + d*(d-1)*s + n*m*(m*d*d) + d*d*(m^4+3*m^3+4*m^2+3*m) = n*d*d*d*d := by
-    suffices he : d*d*d + d*(d-1)*s + n*m*(m*d*d) + d*d*(m^4+3*m^3+4*m^2+3*m) + d*s = n*d*d*d*d + d*s by exact Nat.add_right_cancel he
-    rw [show d*d*d + d*(d-1)*s + n*m*(m*d*d) + d*d*(m^4+3*m^3+4*m^2+3*m) + d*s =
-      d*d*d + (d*(d-1)*s+d*s) + n*m*(m*d*d) + d*d*(m^4+3*m^3+4*m^2+3*m) by ring, cut]
-    unfold s d n
-    ring
-  have h1 := Nat.mul_le_mul_left (d*(d-1)) (Nat.sub_le s 1)
-  have h2 := Nat.mul_le_mul_left (n*m) (Nat.sub_le (m*d*d) 1)
-  unfold r w
-  nlinarith only [h1,h2,eq,Nat.zero_le (d*d*(m^4+3*m^3+4*m^2+3*m))]
+theorem OG.Saa0226f906d3e38a3a1043c312284bf6 : ∀ (n : ℕ) (s p : Fin n → Fin n), (∀ i j, s i = j ↔ p j = i) → ∀ (a : Fin n → ℕ), let D := fun j : Fin n ↦ ((Finset.univ.filter (fun i : Fin n ↦ i = j ∨ s i = j)).image a).card; (∑ j : Fin n, D j) + (∑ j : Fin n, (if a j = a (p j) then 1 else 0 : ℕ)) = 2 * n := by
+  intro n s p h a D
+  rw [← Finset.sum_add_distrib]
+  calc
+    _ = ∑ _j : Fin n, (2 : ℕ) := by
+      apply Finset.sum_congr rfl
+      intro j _
+      have eq : Finset.univ.filter (fun i => i = j ∨ s i = j) = ({j,p j} : Finset (Fin n)) := by
+        ext i
+        simp only [Finset.mem_filter,Finset.mem_univ,true_and,Finset.mem_insert,Finset.mem_singleton,h i j]
+        exact or_congr Iff.rfl eq_comm
+      unfold D
+      rw [eq,Finset.image_insert,Finset.image_singleton]
+      by_cases e : a j = a (p j)
+      · simp [e]
+      · simp [e]
+    _ = _ := by simp [mul_comm]
