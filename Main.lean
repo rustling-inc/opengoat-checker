@@ -1,35 +1,34 @@
 import Mathlib
 
-theorem OG.Sabaa0293a982061d8a2c782db5bd41d8 : ∀ (n k : ℕ) (f : Fin n → Fin n) (c : Fin n → Fin k) (s : Fin n → ℕ), (∀ i, f (f i) = i) → (∀ i, c (f i) = c i) → (∀ i, f i ≠ i → s i + s (f i) = 1) → let b := fun a t ↦ ∑ i, if c i = a ∧ s i = t then (1 : ℕ) else 0; (∑ a, (b a 0 - b a 1)) ≤ ∑ i, if f i = i ∧ s i = 0 then (1 : ℕ) else 0 := by
-  intro n k f c s inv col flip b
-  let e : Equiv.Perm (Fin n) := ⟨f,f,inv,inv⟩
-  have paired (a : Fin k) : (∑ i, if c i = a ∧ f i ≠ i ∧ s i = 0 then (1:ℕ) else 0) =
-      ∑ i, if c i = a ∧ f i ≠ i ∧ s i = 1 then (1:ℕ) else 0 := by
-    refine Fintype.sum_equiv e _ _ ?_
-    intro i
-    change _ = if c (f i) = a ∧ f (f i) ≠ f i ∧ s (f i) = 1 then 1 else 0
-    rw [col,inv]
-    by_cases h : f i = i
-    · simp [h]
-    · have eq : s i = 0 ↔ s (f i) = 1 := by have := flip i h; omega
-      simp [h,Ne.symm h,eq]
-  let fix := fun i => if f i = i ∧ s i = 0 then (1:ℕ) else 0
-  have bound (a) : b a 0 - b a 1 ≤ ∑ i, if c i = a then fix i else 0 := by
-    apply Nat.sub_le_iff_le_add.mpr
-    let mov := fun t i => if c i = a ∧ f i ≠ i ∧ s i = t then (1:ℕ) else 0
-    have m : ∑ i, mov 0 i = ∑ i, mov 1 i := paired a
-    apply le_trans (b := (∑ i, if c i = a then fix i else 0) + ∑ i, mov 0 i)
-    · rw [← Finset.sum_add_distrib]
-      apply Finset.sum_le_sum
-      intro i _
-      unfold mov fix
-      split_ifs <;> grind
-    rw [m]
-    apply Nat.add_le_add_left
-    apply Finset.sum_le_sum
-    intro i _
-    unfold mov
-    split_ifs <;> grind
-  apply le_trans (Finset.sum_le_sum (fun a _ => bound a))
-  rw [Finset.sum_comm]
-  simp [fix]
+theorem OG.S21cbb1818c382d7a072871dcaac15a44 : ∀ (B A : Type) (n : ℕ) (d : Fin n → B) (v : Fin n → A) (m : A → A → A → A), (∀ x y, m x x y = x ∧ m x y x = x ∧ m y x x = x) → ∀ R : (B → A) → Prop, (∀ p q r, R p → R q → R r → R (fun b ↦ m (p b) (q b) (r b))) → (∃ p, R p) → (∀ i j, ∃ p, R p ∧ p (d i) = v i ∧ p (d j) = v j) → ∃ p, R p ∧ ∀ i, p (d i) = v i := by
+  classical
+  intro B A n d v m laws R closed has pair
+  have build (s : Finset (Fin n)) : ∃ p, R p ∧ ∀ i ∈ s, p (d i) = v i := by
+    induction s using Finset.strongInductionOn with
+    | _ s ih =>
+      by_cases small : s.card ≤ 1
+      · by_cases emp : s.Nonempty
+        · obtain ⟨i,hi⟩ := emp
+          obtain ⟨p,hp,e,_⟩ := pair i i
+          exact ⟨p,hp,fun j hj => by rw [Finset.card_le_one.mp small j hj i hi];exact e⟩
+        obtain ⟨p,hp⟩ := has
+        exact ⟨p,hp,fun i hi => (emp ⟨i,hi⟩).elim⟩
+      obtain ⟨i,hi,j,hj,ne⟩ := Finset.one_lt_card.mp (lt_of_not_ge small)
+      obtain ⟨p,hp,ep⟩ := ih _ (Finset.erase_ssubset hi)
+      obtain ⟨q,hq,eq⟩ := ih _ (Finset.erase_ssubset hj)
+      obtain ⟨r,hr,ri,rj⟩ := pair i j
+      refine ⟨_,closed p q r hp hq hr,?_⟩
+      intro k hk
+      by_cases a : k = i
+      · subst k
+        rw [eq i (Finset.mem_erase.mpr ⟨ne,hi⟩),ri]
+        exact (laws _ _).2.2
+      rw [ep k (Finset.mem_erase.mpr ⟨a,hk⟩)]
+      by_cases b : k = j
+      · subst k
+        rw [rj]
+        exact (laws _ _).2.1
+      rw [eq k (Finset.mem_erase.mpr ⟨b,hk⟩)]
+      exact (laws _ _).1
+  obtain ⟨p,hp,h⟩ := build Finset.univ
+  exact ⟨p,hp,fun i => h i (Finset.mem_univ _)⟩
