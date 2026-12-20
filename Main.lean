@@ -1,27 +1,22 @@
 import Mathlib
 
-theorem OG.S96813d1594fde97d8b886c7ff939a5af : ∀ n k : ℕ, let h := n+1+k+1; let A := fun i j : ℕ ↦ h+(i*n+j); let B := fun i : ℕ ↦ A i i :: (List.range i).flatMap (fun t ↦ [A t i,A i t]); ∀ i : ℕ, i+1 ≤ n → let p := (List.range i).flatMap B ++ [A i i]; p.length = i*i+1 ∧ ∃ q : List ℕ, (List.range n).flatMap B = p ++ q := by
-  intro n k h A B i hi p
-  have count (a : ℕ) (f : ℕ → List ℕ) (hf : ∀ j, (f j).length = 2) :
-      ((List.range a).flatMap f).length = 2*a := by
-    induction a with
-    | zero => simp
-    | succ a ih =>
-      rw [List.range_succ,List.flatMap_append,List.length_append,ih]
-      simp [hf]; omega
-  have size (a : ℕ) : ((List.range a).flatMap B).length = a*a := by
-    induction a with
-    | zero => simp
-    | succ a ih =>
-      rw [List.range_succ,List.flatMap_append,List.length_append,ih]
-      have e : (B a).length = 2*a+1 := by
-        unfold B
-        rw [List.length_cons,count a _ (fun j => rfl)]
-      simp only [List.flatMap_cons,List.flatMap_nil,List.append_nil,e]
-      ring
-  constructor
-  · simp [p,size]
-  · obtain ⟨q,hq⟩ := Nat.exists_eq_add_of_le hi
-    rw [hq,List.range_add,List.range_succ,List.flatMap_append,List.flatMap_append]
-    refine ⟨((List.range i).flatMap (fun t => [A t i,A i t])) ++ ((List.range q).map ((i+1) + ·)).flatMap B,?_⟩
-    simp [p,B,List.append_assoc,add_comm]
+theorem OG.S653273d7b5b9a171f27f4771d3552fd2 : let d := fun (a b c f : ℕ) ↦ (a-c)+(c-a)+(b-f)+(f-b); ∀ (x y : ℕ → ℕ) (a b c f r w u n : ℕ), d (x u) (y u) a b ≤ r → d (x n) (y n) c f ≤ w → n+r+w = u+d a b c f → (∀ j, u ≤ j → j+1 ≤ n → d (x j) (y j) (x (j+1)) (y (j+1)) = 1) → ∀ i, u ≤ i → i ≤ n → d a b (x i) (y i) = r+(i-u) ∧ d (x i) (y i) c f = w+(n-i) := by
+  intro d x y a b c f r w u n l h e step i ui ni
+  have tri (a b c f g k : ℕ) : d a b g k ≤ d a b c f + d c f g k := by
+    unfold d
+    omega
+  have path (s t : ℕ) (hs : u ≤ s) (st : s ≤ t) (ht : t ≤ n) : d (x s) (y s) (x t) (y t) ≤ t-s := by
+    induction t, st using Nat.le_induction with
+    | base => simp [d]
+    | succ t st ih =>
+      apply le_trans (tri _ _ (x t) (y t) _ _)
+      rw [step t (by omega) ht]
+      specialize ih (by omega)
+      omega
+  have rev : d a b (x u) (y u) ≤ r := by unfold d at l ⊢; omega
+  have := path u i le_rfl ui ni
+  have := path i n ui ni le_rfl
+  have := tri a b (x u) (y u) (x i) (y i)
+  have := tri (x i) (y i) (x n) (y n) c f
+  have := tri a b (x i) (y i) c f
+  omega
