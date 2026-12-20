@@ -1,12 +1,19 @@
 import Mathlib
 
-theorem OG.S705c0af8897d5d94380b3717876c433b : ∀ (w : List Bool) (s : Option (List Bool)) (P : ℕ → Prop) (out : Bool), (∀ n : ℕ, (∃ t : List Bool, s = some t ∧ t.length = n) ↔ w.length = n * n) → (s = none → out = false) → (∀ t, s = some t → (out = true ↔ P t.length)) → (out = true ↔ ∃ n : ℕ, w.length = n * n ∧ P n) := by
-  intro w s P out h none someCase
+theorem OG.S1e87b7ce1bcd1939f7c5d29bf5dc3fe7 : ∀ n k : ℕ, let h := n+1+k+1; let A := fun i j : ℕ ↦ h+(i*n+j); ∀ w : List Bool, let M := fun i j : ℕ ↦ j+1 ≤ i ∧ i+1 ≤ n ∧ w[A j i]? ≠ w[A i j]?; ∀ adj : Fin n → Fin n → Bool, (∀ i j : Fin n, w[A i.val j.val]? = some (adj i j)) → ((∃ i j, M i j) ↔ ∃ a b, adj a b ≠ adj b a) := by
+  intro n k h A w M adj eq
+  have swap (a b : Fin n) (lt : b < a) (ne : adj a b ≠ adj b a) : M a.val b.val := by
+    refine ⟨lt,a.isLt,?_⟩
+    rw [eq b a,eq a b]
+    exact fun e => ne (Option.some.inj e.symm)
   constructor
-  · intro hn
-    cases hs : s with
-    | none => exact (Bool.noConfusion (hn.symm.trans (none hs)))
-    | some t => exact ⟨t.length,(h _).mp ⟨t,hs,rfl⟩,(someCase t hs).mp hn⟩
-  · rintro ⟨n,hw,p⟩
-    obtain ⟨t,hs,rfl⟩ := (h n).mpr hw
-    exact (someCase t hs).mpr p
+  · rintro ⟨i,j,l,r,hne⟩
+    let a : Fin n := ⟨i,r⟩
+    let b : Fin n := ⟨j,by omega⟩
+    refine ⟨b,a,fun e => hne ?_⟩
+    exact (eq b a).trans ((congrArg some e).trans (eq a b).symm)
+  · rintro ⟨a,b,ne⟩
+    rcases lt_trichotomy a b with l|rfl|l
+    · exact ⟨_,_,swap b a l ne.symm⟩
+    · exact (ne rfl).elim
+    · exact ⟨_,_,swap a b l ne⟩
